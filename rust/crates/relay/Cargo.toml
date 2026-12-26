@@ -1,0 +1,23 @@
+[package]
+name = "relay"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "deskpal-relay"
+path = "src/main.rs"
+
+[dependencies]
+link-proto = { path = "../link-proto" }
+# Disetujui ADR-018 D4; fitur dan turunannya dicatat di ADR-022 dan NOTICE.
+tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "io-util", "time", "sync"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std"] }
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring"] }
+
+[lints]
+workspace = true

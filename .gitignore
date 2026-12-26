@@ -1,0 +1,32 @@
+# Rust workspace (ADR-018)
+rust/target/
+
+# Windows client (CMake/MSVC)
+windows-client/build*/
+windows-client/out/
+.vs/
+*.user
+
+# Android / Gradle
+.gradle/
+.kotlin/
+**/build/
+local.properties
+*.iml
+.idea/
+*.keystore
+*.jks
+
+# Captures & logs from experiments
+*.h264
+*.mp4
+*.mkv
+logs/
+
+# OS
+Thumbs.db
+.DS_Store
+rust/out/
+
+# Paket hasil build
+dist/

@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Deskpal Link server (control/video sockets). -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- connectedDevice FGS; prerequisite satisfied by CHANGE_WIFI_STATE (see docs/adr/003). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+    <!-- Mirror mode without Starter: screen capture after Android's consent dialog (R6). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Granted by the shell through Deskpal Starter (pm grant); lets the app switch Wireless debugging back on. -->
+    <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Desktop taskbar + Start menu on the virtual display (M5); granted through the privileged process. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Start menu lists launcher apps (M5). -->
+    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <application
+        android:name=".DeskpalApp"
+        android:localeConfig="@xml/locales"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher"
+        android:label="@string/product_name"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <activity
+            android:name=".ui.MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Shown on the virtual display by M2 recordings. Exported because it is started by
+             `am start` from the privileged (shell) process; it only draws a test pattern. -->
+        <activity
+            android:name=".debug.TestPatternActivity"
+            android:exported="true"
+            android:resizeableActivity="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+
+        <!-- M4 input check target (EditText + mouse event log); opened on the virtual display. -->
+        <activity
+            android:name=".debug.InputTestActivity"
+            android:exported="true"
+            android:resizeableActivity="true"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+
+        <!-- Black, dimmed phone screen above the lock screen during a session (ADR-005, option a).
+             Exported because the privileged (shell) process starts it with `am start`. -->
+        <activity
+            android:name=".host.SessionScreenActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.laksa.deskpal.session"
+            android:showWhenLocked="true"
+            android:turnScreenOn="true"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+
+        <!-- Pairing code typed into a notification. Exported only so debug builds can be driven
+             from adb; release builds ignore extras that do not come from RemoteInput. -->
+        <receiver
+            android:name=".starter.PairReceiver"
+            android:exported="true" />
+
+        <!-- Deskpal Link pairing: code + Trust / Allow once / Reject (ADR-009). Started by the app itself. -->
+        <activity
+            android:name=".ui.PairingActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.laksa.deskpal.pairing" />
+
+        <!-- A trusted laptop proposes the internet relay (ADR-025). Started by the app itself. -->
+        <activity
+            android:name=".ui.RelayOfferActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.laksa.deskpal.pairing" />
+
+        <!-- Buttons of the pairing notification; only reached through our own PendingIntents. -->
+        <receiver
+            android:name=".link.PairingActionReceiver"
+            android:exported="false" />
+
+        <!-- "Tampilkan di TV" (TV-PLAN T1). Survives display and keyboard changes without recreation. -->
+        <activity
+            android:name=".tv.TvActivity"
+            android:exported="false"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.laksa.deskpal.tv"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|density|keyboard|keyboardHidden|navigation|uiMode" />
+
+        <!-- Desktop wallpaper: the bottom layer of the virtual display; app windows open above it (M5). -->
+        <activity
+            android:name=".desktop.DesktopActivity"
+            android:exported="true"
+            android:resizeableActivity="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity="com.laksa.deskpal.desktop"
+            android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" />
+
+        <!-- Explains the missing overlay permission in a window on the virtual display. Exported
+             because the privileged (shell) process starts it with `am start`. -->
+        <activity
+            android:name=".desktop.OverlayPermissionActivity"
+            android:exported="true"
+            android:resizeableActivity="true"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.laksa.deskpal.overlaypermission"
+            android:theme="@android:style/Theme.Material.NoActionBar" />
+
+        <!-- adb test hook for the M5 task API; does nothing in release builds. -->
+        <receiver
+            android:name=".debug.TaskDebugReceiver"
+            android:exported="true" />
+
+        <!-- After a reboot: start the app process so the privileged daemon is brought back up. -->
+        <receiver
+            android:name=".starter.BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <service
+            android:name=".host.HostService"
+            android:exported="false"
+            android:foregroundServiceType="connectedDevice" />
+
+        <!-- Mirror mode without Starter (R6): holds the screen capture the user just approved. -->
+        <service
+            android:name=".mirror.MirrorProjectionService"
+            android:exported="false"
+            android:foregroundServiceType="mediaProjection" />
+
+        <!-- Shows Android's screen capture dialog; never skipped or answered for the user. -->
+        <activity
+            android:name=".mirror.MirrorConsentActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.laksa.deskpal.mirrorconsent"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
+        <!-- Control without Starter: taps, navigation and typing. The user enables it in Settings. -->
+        <service
+            android:name=".mirror.MirrorControlService"
+            android:exported="false"
+            android:label="@string/mirror_control_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/mirror_control_service" />
+        </service>
+
+        <!-- Receives the Binder of the privileged (shell) process, ADR-004. Exported because the
+             shell uid delivers it; BinderProvider rejects every other caller uid. -->
+        <provider
+            android:name=".privileged.BinderProvider"
+            android:authorities="${applicationId}.binder"
+            android:exported="true"
+            android:multiprocess="false" />
+    </application>
+</manifest>

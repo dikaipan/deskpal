@@ -1,0 +1,3 @@
+# Runtime MSVC ditautkan statis: laptop tujuan tidak perlu redistributable (ADR-014, ADR-020).
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

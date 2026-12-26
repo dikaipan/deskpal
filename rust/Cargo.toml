@@ -1,0 +1,24 @@
+# Deskpal — workspace Rust (ADR-018, docs/MERGE-PLAN.md).
+# Crate pihak ketiga hanya yang disetujui ADR-018:
+#   windows (client-win); tokio, rustls, tokio-rustls (relay saja).
+[workspace]
+resolver = "3"
+members = [
+    "crates/link-proto",
+    "crates/link-security",
+    "crates/client-win",
+    "crates/relay",
+]
+
+[workspace.package]
+version = "0.10.0"
+edition = "2024"
+rust-version = "1.100"
+publish = false
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rancangan UI Deskpal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.45 "Segoe UI",system-ui,sans-serif;background:#e9edea;color:#182a24;padding:28px}
+h1{font-size:24px;margin-bottom:6px} h2{font-size:18px;margin:34px 0 14px} .note{color:#4e5c53;max-width:820px}
+.row{display:flex;flex-wrap:wrap;gap:22px;align-items:flex-start}
+figure{width:270px} figcaption{font-size:13px;color:#4e5c53;margin-top:8px}
+.phone{background:#f8faf8;border:8px solid #182a24;border-radius:30px;height:540px;padding:20px 18px 14px;display:flex;flex-direction:column;gap:12px;overflow:hidden}
+.phone h3{font-size:21px;line-height:1.2} .phone p,.phone li{font-size:13.5px;color:#4e5c53} .phone ol{padding-left:18px} .phone li{margin-bottom:6px}
+.step{font-size:12px;color:#1e6250;font-weight:600}
+.bar{display:flex;gap:5px}.bar i{flex:1;height:4px;border-radius:2px;background:#dee4e0}.bar i.on{background:#1e6250}
+.btn{background:#182a24;color:#fff;border-radius:12px;padding:12px;text-align:center;font-weight:600;font-size:14px}
+.ghost{border:1px solid #cdd6d0;border-radius:12px;padding:10px;text-align:center;font-size:13.5px}
+.link{color:#1e6250;font-size:13px;text-align:center;font-weight:600}
+.card{background:#fff;border:1px solid #dee4e0;border-radius:14px;padding:13px}
+.card b{display:block;font-size:14px}.card span{font-size:12.5px;color:#4e5c53}
+.big{font-size:40px;font-family:Consolas,monospace;text-align:center;letter-spacing:4px}
+.dot{width:74px;height:74px;border-radius:50%;background:#dceee5;margin:8px auto;display:flex;align-items:center;justify-content:center;font-size:32px;color:#1e6250}
+.c{text-align:center}.sp{flex:1}
+.tabs{display:flex;justify-content:space-around;border-top:1px solid #dee4e0;padding-top:10px;font-size:12px;color:#4e5c53}
+.tabs b{color:#1e6250}
+.win{width:560px;background:#f8faf8;border-radius:8px;overflow:hidden;box-shadow:0 3px 16px #0002}
+.title{background:#f1f2f1;padding:6px 12px;font-size:12px;display:flex;justify-content:space-between}
+.body{padding:22px 26px;height:360px;display:flex;flex-direction:column;gap:11px}
+.body h3{font-size:21px}.body p,.body li{font-size:13.5px;color:#4e5c53}.body ol{padding-left:18px}
+.right{display:flex;justify-content:flex-end;gap:10px}.right .btn,.right .ghost{padding:9px 20px}
+figure.w{width:560px}
+table{border-collapse:collapse;background:#fff;max-width:900px;font-size:14px}
+td,th{border:1px solid #dee4e0;padding:8px 12px;text-align:left;vertical-align:top}
+</style>
+</head>
+<body>
+<h1>Rancangan UI Deskpal (belum dikerjakan)</h1>
+<p class="note">Gambar contoh, bukan tampilan jadi. Warna dan huruf tetap seperti sekarang. Yang berubah: urutan langkah, bahasa, dan apa yang ditampilkan.</p>
+
+<h2>HP: pertama kali dibuka (panduan 4 langkah)</h2>
+<div class="row">
+<figure><div class="phone">
+<div class="bar"><i class="on"></i><i></i><i></i><i></i></div><div class="step">Langkah 1 dari 4</div>
+<h3>Buka menu pengembang HP</h3>
+<p>Deskpal butuh satu menu Android yang masih tersembunyi. Cukup sekali.</p>
+<ol><li>Tekan <b>Buka Tentang ponsel</b>.</li><li>Ketuk <b>Nomor versi</b> (atau Nomor build) 7 kali.</li><li>Masukkan PIN bila diminta, lalu kembali ke sini.</li></ol>
+<div class="sp"></div><div class="btn">Buka Tentang ponsel</div><div class="link">Sudah terbuka, lanjut</div>
+</div><figcaption>Sekarang aplikasi tidak menjelaskan langkah ini sama sekali.</figcaption></figure>
+
+<figure><div class="phone">
+<div class="bar"><i class="on"></i><i class="on"></i><i></i><i></i></div><div class="step">Langkah 2 dari 4</div>
+<h3>Aktifkan Deskpal</h3>
+<p>Pastikan HP tersambung Wi-Fi.</p>
+<ol><li>Tekan tombol di bawah.</li><li>Nyalakan <b>Debugging nirkabel</b>, lalu ketuk tulisannya.</li><li>Pilih <b>Pasangkan perangkat dengan kode</b>. Biarkan kotaknya terbuka.</li><li>Tarik layar dari atas, ketuk <b>Ketik kode</b> di notifikasi Deskpal, masukkan 6 angka.</li></ol>
+<div class="sp"></div><div class="btn">Buka Opsi pengembang</div><div class="link">Tidak berhasil?</div>
+</div><figcaption>Centang otomatis dan pindah sendiri bila berhasil.</figcaption></figure>
+
+<figure><div class="phone">
+<div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div><div class="step">Langkah 3 dari 4</div>
+<h3>Izinkan menu desktop</h3>
+<p>Supaya tombol Start dan taskbar bisa muncul di layar laptop.</p>
+<ol><li>Tekan tombol di bawah.</li><li>Nyalakan <b>Tampil di atas aplikasi lain</b> untuk Deskpal.</li><li>Kembali ke sini.</li></ol>
+<div class="sp"></div><div class="btn">Buka pengaturan izin</div>
+</div><figcaption>Sama seperti sekarang, tetapi satu layar satu tugas.</figcaption></figure>
+
+<figure><div class="phone">
+<div class="bar"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="step">Langkah 4 dari 4</div>
+<h3>Sekarang buka laptop Anda</h3>
+<ol><li>Pasang dan buka <b>Deskpal</b> di laptop Windows.</li><li>Pakai Wi-Fi yang sama dengan HP ini.</li><li>Pilih <b>nama HP ini</b>, tekan <b>Sambungkan</b>.</li></ol>
+<div class="card c"><b>Menunggu laptop…</b><span>Layar kode muncul sendiri</span></div>
+<div class="sp"></div><div class="ghost">Laptop tidak menemukan HP ini?</div>
+</div><figcaption>Alamat HP hanya muncul bila tombol bawah ditekan.</figcaption></figure>
+</div>
+
+<h2>HP: sehari-hari</h2>
+<div class="row">
+<figure><div class="phone">
+<b>Deskpal</b><div class="sp"></div><div class="dot">✓</div><h3 class="c">Siap disambungkan</h3>
+<p class="c">Buka Deskpal di laptop, pilih HP ini.</p><div class="sp"></div>
+<div class="ghost">Matikan koneksi</div><div class="tabs"><b>Beranda</b><span>Pengaturan</span><span>Bantuan</span></div>
+</div><figcaption>Satu keadaan, satu kalimat, satu tombol.</figcaption></figure>
+
+<figure><div class="phone">
+<b>Deskpal</b><div class="sp"></div><div class="dot">!</div><h3 class="c">Perlu diaktifkan lagi</h3>
+<p class="c">Biasanya terjadi setelah HP dinyalakan ulang. Pastikan Wi-Fi tersambung.</p><div class="sp"></div>
+<div class="btn">Aktifkan lagi</div><div class="tabs"><b>Beranda</b><span>Pengaturan</span><span>Bantuan</span></div>
+</div><figcaption>Keadaan lain: tidak ada Wi-Fi, koneksi mati, izin dicabut, sedang tersambung.</figcaption></figure>
+
+<figure><div class="phone">
+<h3 class="c">Laptop ingin tersambung</h3><p class="c">"LAPTOP-HAN"</p>
+<p class="c">Apakah laptop menampilkan angka yang sama?</p><div class="big">482 193</div><div class="sp"></div>
+<div class="btn">Ya, percayai laptop ini</div><div class="ghost">Ya, sekali ini saja</div><div class="link">Tidak, tolak</div>
+</div><figcaption>Pairing memakai warna Deskpal (sekarang tema bawaan).</figcaption></figure>
+
+<figure><div class="phone">
+<h3>Ada masalah?</h3>
+<div class="card"><b>Laptop tidak menemukan HP ›</b></div>
+<div class="card"><b>Kode tidak muncul / ditolak ›</b></div>
+<div class="card"><b>Aktivasi gagal ›</b></div>
+<div class="card"><b>Sambungan sering putus ›</b><span>Termasuk pengaturan baterai</span></div>
+<div class="card"><b>Suara tidak keluar di laptop ›</b></div>
+<div class="card"><b>Menu Start tidak muncul ›</b></div>
+<div class="sp"></div><div class="link">Ulangi panduan dari awal</div>
+<div class="tabs"><span>Beranda</span><span>Pengaturan</span><b>Bantuan</b></div>
+</div><figcaption>Tiap baris berisi langkah dan tombol menuju pengaturan terkait.</figcaption></figure>
+</div>
+
+<h2>Laptop Windows</h2>
+<div class="row">
+<figure class="w"><div class="win"><div class="title"><span>Deskpal</span><span>—  ✕</span></div><div class="body">
+<h3>Hubungkan HP Anda</h3>
+<div class="card"><b>I2405</b><span>Siap disambungkan</span></div>
+<p><b>HP tidak muncul?</b></p><ol><li>Pasang Deskpal di HP dan selesaikan 4 langkahnya.</li><li>HP dan laptop di Wi-Fi yang sama.</li><li>Bila Windows bertanya soal firewall, pilih Izinkan.</li></ol>
+<p style="color:#1e6250">Cari ulang · Ketik alamat HP · Pengaturan</p><div class="sp"></div>
+<div class="right"><div class="btn">Sambungkan</div></div>
+</div></div><figcaption>FPS, layar penuh, suara, dan "pasangkan ulang" pindah ke Pengaturan.</figcaption></figure>
+
+<figure class="w"><div class="win"><div class="title"><span>Deskpal</span><span>✕</span></div><div class="body">
+<h3>Cocokkan kode</h3><p>Lihat HP Anda. Apakah angkanya sama?</p><div class="big">482 193</div>
+<p class="c">Lalu di HP tekan <b>Ya, percayai laptop ini</b>.</p><div class="sp"></div>
+<div class="right"><div class="ghost">Tidak sama, batalkan</div><div class="btn">Sama, lanjutkan</div></div>
+</div></div><figcaption>Menggantikan kotak pesan Ya/Tidak.</figcaption></figure>
+
+<figure class="w"><div class="win"><div class="title"><span>Deskpal</span><span>✕</span></div><div class="body">
+<h3>Tidak bisa menyambung</h3><p>HP tidak menjawab.</p>
+<ol><li>Buka Deskpal di HP. Statusnya harus <b>Siap disambungkan</b>.</li><li>Cek Wi-Fi laptop dan HP sama.</li><li>Matikan VPN, lalu coba lagi.</li></ol><div class="sp"></div>
+<div class="right"><div class="ghost">Kembali</div><div class="btn">Coba lagi</div></div>
+</div></div><figcaption>Sekarang yang tampil teks mentah seperti "I/O: …" atau "host refused (code 4)".</figcaption></figure>
+</div>
+
+<h2>Istilah</h2>
+<table>
+<tr><th>Sekarang</th><th>Usulan</th></tr>
+<tr><td>Starter / proses privileged</td><td>Aktivasi Deskpal</td></tr>
+<tr><td>Buka workspace</td><td>Sambungkan</td></tr>
+<tr><td>Pairing</td><td>Memasangkan (kode 6 angka)</td></tr>
+<tr><td>Detail teknis, sidik jari, port, mode uji</td><td>Disembunyikan. Hanya di build debug, dibuka dengan ketuk nomor versi 7 kali</td></tr>
+</table>
+</body>
+</html>

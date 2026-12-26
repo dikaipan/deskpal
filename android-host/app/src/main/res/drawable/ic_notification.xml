@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo satu warna untuk bar status: mata dibuat berlubang. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="32"
+    android:viewportHeight="32">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd" android:pathData="M9.5,6H22.5A4.5,4.5 0 0 1 27,10.5V17.5A4.5,4.5 0 0 1 22.5,22H9.5A4.5,4.5 0 0 1 5,17.5V10.5A4.5,4.5 0 0 1 9.5,6zM12.25,10.5H12.25A1.75,1.75 0 0 1 14,12.25V15.25A1.75,1.75 0 0 1 12.25,17H12.25A1.75,1.75 0 0 1 10.5,15.25V12.25A1.75,1.75 0 0 1 12.25,10.5zM19.75,10.5H19.75A1.75,1.75 0 0 1 21.5,12.25V15.25A1.75,1.75 0 0 1 19.75,17H19.75A1.75,1.75 0 0 1 18,15.25V12.25A1.75,1.75 0 0 1 19.75,10.5zM11.5,24H20.5A1.5,1.5 0 0 1 22,25.5V25.5A1.5,1.5 0 0 1 20.5,27H11.5A1.5,1.5 0 0 1 10,25.5V25.5A1.5,1.5 0 0 1 11.5,24z" />
+</vector>

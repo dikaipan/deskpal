@@ -1,0 +1,26 @@
+RELAY DESKPAL UNTUK PC KANTOR
+
+Sebelum memasang
+- Tanyakan penyedia internet: kantor punya IP publik, atau CGNAT? Bila CGNAT, cara ini tidak bisa dipakai.
+- Minta izin pengelola jaringan: ini membuka satu port ke internet.
+- Kunci IP lokal PC ini di router, teruskan TCP 47900 ke PC ini.
+- Matikan mode tidur (Settings > System > Power).
+
+Pasang (PowerShell sebagai Administrator, di folder ini)
+  powershell -ExecutionPolicy Bypass -File .\pasang.ps1 -Address ALAMAT-PUBLIK-ATAU-DDNS
+
+Relay menyala sendiri tiap Windows dinyalakan, tanpa perlu login.
+Data: C:\ProgramData\DeskpalRelay   Catatan: log\relay.log
+
+Di C:\ProgramData\DeskpalRelay, sebagai Administrator
+  .\tambah-pengguna.ps1 -Nama Budi     (undangan di kode\Budi.deskpal)
+  .\cabut-pengguna.ps1                 (daftar pengguna)
+  .\cabut-pengguna.ps1 -Nama Budi
+  .\hapus.ps1                          (lepas relay)
+Pemakai (sekali saja)
+  1. Laptop: buka Deskpal > Ketik alamat HP > Buka undangan internet, pilih berkasnya.
+  2. Sambungkan ke HP lewat Wi-Fi yang sama (pairing seperti biasa, pilih Percayai).
+  3. Di HP tekan Izinkan.
+
+Bila PowerShell menolak menjalankan skrip:
+  powershell -ExecutionPolicy Bypass -File .\tambah-pengguna.ps1 -Nama Budi

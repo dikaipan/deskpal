@@ -1,0 +1,46 @@
+Deskpal
+Copyright (C) 2026 Laksa and the Deskpal project authors
+
+All source code in this repository is original work of the Deskpal project
+(see docs/adr/002-own-code-native-cpp-client.md). No code from scrcpy or other
+screen-mirroring projects is included.
+
+Third-party components used (each approved via ADR):
+
+  Android host (android-host/)
+  - AndroidX: Jetpack Compose (BOM 2026.06.01), Activity Compose 1.13.0
+    https://developer.android.com/jetpack/androidx — Apache License 2.0
+  - Kotlin standard library 2.4.20, kotlinx.coroutines 1.11.0
+    https://kotlinlang.org — Apache License 2.0
+  - Outfit font, Copyright 2021 The Outfit Project Authors
+    https://github.com/Outfitio/Outfit-Fonts — SIL Open Font License 1.1
+  - Manrope font, Copyright 2018 The Manrope Project Authors
+    https://github.com/googlefonts/manrope — SIL Open Font License 1.1
+    Font files sourced from https://github.com/google/fonts (ofl/outfit, ofl/manrope).
+    Full licenses: docs/licenses/Outfit-OFL.txt, docs/licenses/Manrope-OFL.txt,
+    also included in Android assets/licenses/. ADR-017.
+
+  Windows client C++ (windows-client/, dibekukan sejak ADR-018)
+  - (none — Windows SDK components only)
+
+  Rust workspace (rust/, ADR-018)
+  - windows 0.101.0 (Microsoft, https://github.com/microsoft/windows-rs)
+    — MIT OR Apache-2.0. Dipakai link-security (CNG, DPAPI, crypt32, shell32) dan
+    client-win (Schannel, Media Foundation, D3D11, Direct2D, Win32 UI);
+    sisi client, sesuai ADR-018 D4.
+    Ikut terbawa sebagai dependensi crate windows: windows-core, -result,
+    -strings, -link, -implement, -interface, -collections, -future, -numerics,
+    -reference, -threading, -time 0.101.0 (Microsoft, MIT OR Apache-2.0), dan
+    hanya saat build (proc-macro): proc-macro2, quote, syn
+    (MIT OR Apache-2.0), unicode-ident (MIT OR Apache-2.0 AND Unicode-3.0).
+    Tidak ada kode crate ini yang disalin ke repo.
+  - Relay saja (ADR-018, ADR-022):
+    tokio 1.55.0, tokio-macros 2.7.2, mio 1.2.6, bytes 1.12.2 — MIT
+    rustls 0.23.49 — Apache-2.0 OR ISC OR MIT
+    tokio-rustls 0.26.6, rustls-pki-types 1.16.0, socket2 0.6.7, libc 0.2.192,
+    once_cell 1.21.4, pin-project-lite 0.2.19, zeroize 1.9.2, getrandom 0.2.17,
+    cfg-if 1.0.5, windows-sys 0.61.2, windows-link 0.2.1 — MIT OR Apache-2.0
+    ring 0.17.14 — Apache-2.0 AND ISC
+    rustls-webpki 0.103.17, untrusted 0.9.0 — ISC
+    subtle 2.6.1 — BSD-3-Clause
+    Hanya saat build: cc, find-msvc-tools, shlex, syn (MIT OR Apache-2.0).

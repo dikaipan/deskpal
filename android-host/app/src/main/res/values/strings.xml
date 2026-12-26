@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Single source of the product name (codename, pending trademark clearance). -->
+    <string name="product_name" translatable="false">Deskpal</string>
+    <!-- Name of the pairing/connection feature. -->
+    <string name="link_name" translatable="false">Deskpal Link</string>
+
+    <string name="notification_channel_host">Desktop session</string>
+    <string name="notification_host_title">%1$s is on</string>
+    <string name="notification_host_text">Waiting for a laptop</string>
+    <string name="notification_host_connected">Connected to %1$s</string>
+    <string name="notification_host_recovering">Connection lost — recovering the desktop</string>
+    <string name="notification_host_starter">Open this app to activate the desktop</string>
+    <string name="notification_host_stopped">Laptop connection stopped</string>
+    <string name="notification_host_failed">Connection not available yet: %1$s</string>
+    <string name="notification_host_insecure">Test mode without encryption</string>
+    <string name="notification_channel_pairing">Laptop pairing</string>
+    <string name="pairing_title">%1$s: a new laptop wants to connect</string>
+    <string name="pairing_text">%1$s — code %2$s. Compare it with the code on the laptop.</string>
+    <string name="pairing_trust">Trust</string>
+    <string name="pairing_once">Just once</string>
+    <string name="pairing_reject">Reject</string>
+    <string name="session_screen_hint">%1$s is on — the desktop keeps running on the laptop. The phone screen is dimmed, not locked.</string>
+    <string name="session_screen_unlock">%1$s: unlock the phone once so clipboard and special characters work on the laptop.</string>
+    <string name="overlay_needed_title">Desktop menus are not allowed yet</string>
+    <string name="overlay_needed_text">%1$s needs \"Display over other apps\" to open the Start menu, quick panel, window menus and app full screen.\n\nTap the button below, allow it for %1$s, then open the menu again.\n\nIf the page does not appear or cannot be clicked from the laptop: on the phone, open %1$s and tap \"Allow desktop menus\".</string>
+    <string name="overlay_needed_action">Allow desktop menus</string>
+    <string name="overlay_needed_later">Later</string>
+    <string name="overlay_needed_failed">The permission page could not open. Open it from the phone Settings.</string>
+    <string name="mirror_control_label">Mirror control</string>
+    <string name="mirror_control_description">Taps, swipes, presses Back/Home and types as told by a laptop you trust, only while screen sharing is active.</string>
+    <string name="notification_channel_mirror">Screen sharing</string>
+    <string name="notification_channel_mirror_request">Screen sharing requests</string>
+    <string name="mirror_active_title">%1$s: the phone screen is being shared</string>
+    <string name="mirror_active_text">Tap Stop to end the screen and control.</string>
+    <string name="mirror_stop">Stop</string>
+    <string name="mirror_request_title">%1$s: the laptop is waiting for approval</string>
+    <string name="mirror_request_text">Tap to allow screen sharing.</string>
+    <string name="mirror_resume_title">%1$s: resume screen sharing</string>
+    <string name="mirror_resume_text">Screen sharing stopped. Tap Resume, then allow it again.</string>
+    <string name="mirror_resume">Resume</string>
+    <string name="mirror_waiting_screen">Waiting for approval on the phone</string>
+</resources>

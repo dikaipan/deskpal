@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <string name="notification_channel_host">Sesi desktop</string>
+    <string name="notification_host_title">%1$s aktif</string>
+    <string name="notification_host_text">Menunggu laptop terhubung</string>
+    <string name="notification_host_connected">Terhubung ke %1$s</string>
+    <string name="notification_host_recovering">Koneksi terputus — memulihkan desktop</string>
+    <string name="notification_host_starter">Buka aplikasi ini untuk mengaktifkan desktop</string>
+    <string name="notification_host_stopped">Koneksi laptop berhenti</string>
+    <string name="notification_host_failed">Koneksi belum tersedia: %1$s</string>
+    <string name="notification_host_insecure">Mode pengujian tanpa enkripsi</string>
+    <string name="notification_channel_pairing">Pairing laptop</string>
+    <string name="pairing_title">%1$s: laptop baru ingin tersambung</string>
+    <string name="pairing_text">%1$s — kode %2$s. Cocokkan dengan kode di laptop.</string>
+    <string name="pairing_trust">Percayai</string>
+    <string name="pairing_once">Sekali saja</string>
+    <string name="pairing_reject">Tolak</string>
+    <string name="session_screen_hint">%1$s aktif — desktop di laptop tetap berjalan. Layar HP redup, tidak terkunci.</string>
+    <string name="session_screen_unlock">%1$s: buka kunci HP sekali supaya clipboard dan huruf khusus jalan di laptop.</string>
+    <string name="overlay_needed_title">Menu desktop belum diizinkan</string>
+    <string name="overlay_needed_text">%1$s perlu izin \"Tampil di atas aplikasi lain\" untuk membuka menu Start, panel cepat, menu jendela, dan layar penuh aplikasi.\n\nTekan tombol di bawah, aktifkan izin untuk %1$s, lalu buka lagi menunya.\n\nJika halamannya tidak muncul atau tidak bisa diklik dari laptop: di HP, buka %1$s lalu tekan \"Izinkan menu desktop\".</string>
+    <string name="overlay_needed_action">Izinkan menu desktop</string>
+    <string name="overlay_needed_later">Nanti saja</string>
+    <string name="overlay_needed_failed">Halaman izin tidak bisa dibuka. Buka lewat Pengaturan HP.</string>
+    <string name="mirror_control_label">Kendali Mirror</string>
+    <string name="mirror_control_description">Mengetuk, menggeser, menekan Kembali/Beranda, dan mengetik sesuai perintah dari laptop yang sudah Anda percayai, hanya selama berbagi layar aktif.</string>
+    <string name="notification_channel_mirror">Berbagi layar</string>
+    <string name="notification_channel_mirror_request">Permintaan berbagi layar</string>
+    <string name="mirror_active_title">%1$s: layar HP sedang dibagikan</string>
+    <string name="mirror_active_text">Ketuk Hentikan untuk mengakhiri layar dan kontrol.</string>
+    <string name="mirror_stop">Hentikan</string>
+    <string name="mirror_request_title">%1$s: laptop menunggu persetujuan</string>
+    <string name="mirror_request_text">Ketuk untuk menyetujui berbagi layar.</string>
+    <string name="mirror_resume_title">%1$s: lanjutkan berbagi layar</string>
+    <string name="mirror_resume_text">Berbagi layar berhenti. Ketuk Lanjutkan, lalu setujui lagi.</string>
+    <string name="mirror_resume">Lanjutkan</string>
+    <string name="mirror_waiting_screen">Menunggu persetujuan di HP</string>
+</resources>
