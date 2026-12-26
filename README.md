@@ -50,7 +50,7 @@ Two things are experimental: showing the desktop on a TV, and connecting from an
 
 ## Using it
 
-1. Install the app on the phone, open it, and follow the steps it shows you.
+1. Install the APK from [Releases](https://github.com/dikaipan/deskpal/releases) on the phone, open it, and follow the steps it shows you.
 2. Install Deskpal on the PC, using the installer from [Releases](https://github.com/dikaipan/deskpal/releases). It isn't signed, so Windows will probably warn you (More info, then Run anyway).
 3. Put both on the same Wi-Fi, open Deskpal on the PC, and pick your phone.
 4. The first time, check that both screens show the same code before you accept.
