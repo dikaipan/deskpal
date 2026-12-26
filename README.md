@@ -16,7 +16,7 @@ No root. No cable. No account. No cloud.
 ![Rust](https://img.shields.io/badge/Rust-native-000000?logo=rust&logoColor=white)
 ![Status](https://img.shields.io/badge/status-early%20development-orange)
 
-[Features](#-features) · [How it works](#-how-it-works) · [Build](#-build-from-source) · [Use it](#-getting-started) · [Contribute](#-contributing)
+[Features](#-features) · [Windows app](#-deskpal-for-windows) · [How it works](#-how-it-works) · [Build](#-build-from-source) · [Use it](#-getting-started) · [Contribute](#-contributing)
 
 </div>
 
@@ -39,6 +39,22 @@ Think of desktop mode, but without a dock or a cable, and not tied to one phone 
 | 🪞 **Mirror mode** | Show and control the phone's actual screen instead of a separate desktop. |
 | 🌏 **Two languages** | English and Bahasa Indonesia. |
 | 🧪 **Experimental** | Desktop on a TV, and access from another network through a relay **you** host. |
+
+## 💻 Deskpal for Windows
+
+Deskpal has two halves: the app on your phone, and a **native Windows app** that shows its desktop. It is written in Rust, with no Electron and no browser.
+
+<div align="center">
+<img src="docs/assets/windows-client.png" width="420" alt="The Deskpal window on Windows, asking you to choose your phone">
+</div>
+
+- **Finds your phone** on the local network, remembers the ones you trust, and also accepts a typed address.
+- **Full mouse and keyboard.** `Right Ctrl + F` switches between window and full screen, `Win + R` rotates the desktop.
+- **Side rail** for navigation and rotation, without covering your apps.
+- **Drag and drop** a file onto the window to send it to the phone.
+- **Audio and clipboard** can be switched on and off while connected.
+- **Per-user installer**, so no administrator rights are needed to install.
+- **Your own internet server:** the Windows app can also set up the relay for reaching your phone from another network.
 
 ## 🧠 How it works
 
@@ -81,7 +97,7 @@ cd deskpal
 .\rust\build.ps1 -Release
 ```
 
-**Windows installer**
+**Windows installer** (writes `deskpal-setup-<version>-x64.exe` under `rust/out/`)
 
 ```powershell
 .\rust\package.ps1
@@ -97,10 +113,11 @@ The APK is written to `android-host/app/build/outputs/apk/debug/app-debug.apk`.
 
 ## 🚀 Getting started
 
-1. Install the APK on your phone, open Deskpal, and follow the four steps on screen.
-2. Put the phone and the PC on the same Wi-Fi.
-3. Open Deskpal on the PC, pick your phone, and press **Connect**.
-4. The first time, check that both screens show the same code, then trust the PC.
+1. **Phone:** install the APK, open Deskpal, and follow the four steps on screen.
+2. **PC:** run the installer. It is not signed yet, so Windows may warn you: choose **More info**, then **Run anyway**.
+3. Put the phone and the PC on the same Wi-Fi.
+4. Open Deskpal on the PC, pick your phone, and press **Connect**.
+5. The first time, check that both screens show the same code, then trust the PC.
 
 After a phone restart, open Deskpal and tap **Activate again**.
 
