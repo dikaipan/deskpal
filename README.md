@@ -2,6 +2,13 @@
 
 # Deskpal
 
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+![Android](https://img.shields.io/badge/Android-11%2B-3DDC84?logo=android&logoColor=white)
+![Windows](https://img.shields.io/badge/Windows-11-0078D4)
+![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-native-000000?logo=rust&logoColor=white)
+![Status](https://img.shields.io/badge/status-early%20development-orange)
+
 Use your Android phone as a computer, from your Windows PC.
 
 Deskpal opens a second screen inside the phone that you can't see, puts a taskbar and Start menu on it, and shows it in a window on your PC. You type and click on the PC, and the apps run on the phone. You can keep using the phone's own screen for something else in the meantime.
