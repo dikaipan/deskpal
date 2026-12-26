@@ -487,6 +487,12 @@ fn usb_forward(options: &mut AppOptions) -> Result<Option<usb::Forward>> {
         return Ok(None);
     };
     let forward = usb::Forward::open(&serial)?;
+    // Desktop memerlukan proses di HP; lewat kabel bisa dinyalakan dari sini, tanpa Wi-Fi.
+    if options.mode_flags & link_proto::hello_flag::DESKTOP != 0
+        && let Err(e) = forward.activate_desktop()
+    {
+        println!("{e}");
+    }
     let [control, video, audio] = forward.ports;
     options.host = "127.0.0.1".into();
     options.control_port = Some(control);

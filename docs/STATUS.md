@@ -1,9 +1,11 @@
 # STATUS
 
-## Mode USB dan pilihan Desktop/Mirror di Windows (2026-12-26, 0.11.0): lulus build, belum dicoba dengan HP
+## Mode USB dan pilihan Desktop/Mirror di Windows (2026-12-26, 0.11.0)
 
-- [x] Tab Wi-Fi / Kabel USB, kartu Desktop / Mirror, kepala jendela baru (ADR-027). `rust\build.ps1 -Fix`, `assembleDebug`, `assembleRelease`, m7/m8/m9/r6Checks lulus; jendela dicek lewat tangkapan layar.
-- [ ] Han: pasang APK dan installer 0.11.0, sambung lewat kabel, lalu coba Desktop dan Mirror dari laptop.
+- [x] Tab Wi-Fi / Kabel USB, kartu Desktop / Mirror, kepala jendela baru (ADR-027). `rust\build.ps1 -Fix`, `assembleDebug`, `assembleRelease`, m7/m8/m9/r6Checks lulus.
+- [x] Di I2405, Wi-Fi HP mati: Mirror lewat USB tersambung (menunggu persetujuan tampil layar di HP); Desktop lewat USB diaktifkan dari laptop dan tampil (19–25 fps saat diam hampir penuh, RTT 1,5 ms).
+- [x] Diperbaiki: percobaan ulang aktivasi di HP menimpa status aktif.
+- [ ] Han: pasang APK terbaru, coba pemakaian biasa (termasuk cabut dan colok lagi kabel).
 
 ## Ganti nama ke Deskpal (2026-12-26): lulus build, belum dipasang
 

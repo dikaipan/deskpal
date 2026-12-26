@@ -170,6 +170,29 @@ pub struct Forward {
     pub ports: [u16; 3],
 }
 
+/// Paket aplikasi di HP dan kelas proses desktopnya (`PrivilegedMain`, ADR-004).
+const PACKAGE: &str = "com.laksa.deskpal";
+const HELPER_CLASS: &str = "com.laksa.deskpal.privileged.PrivilegedMain";
+
+/// Lokasi APK dari `pm path`; ditolak bila bentuknya tidak seperti jalur APK terpasang, karena
+/// nilainya masuk ke perintah shell.
+fn apk_path(text: &str) -> Option<&str> {
+    text.lines()
+        .filter_map(|l| l.trim().strip_prefix("package:"))
+        .find(|p| p.ends_with("/base.apk"))
+        .filter(|p| {
+            p.starts_with("/data/app/")
+                && p.chars()
+                    .all(|c| c.is_ascii_alphanumeric() || "/_.=~-".contains(c))
+        })
+}
+
+fn version_code(text: &str) -> Option<u32> {
+    text.split_whitespace()
+        .find_map(|w| w.strip_prefix("versionCode="))
+        .and_then(|v| v.parse().ok())
+}
+
 const REMOTE: [u16; 3] = [port::CONTROL, port::VIDEO, port::AUDIO];
 
 impl Forward {
@@ -199,6 +222,29 @@ impl Forward {
                 .map_err(|_| Error::Refused("USB: adb forward".into()))?;
         }
         Ok(forward)
+    }
+
+    /// Menyalakan proses desktop di HP lewat kabel, seperti yang dilakukan HP sendiri lewat
+    /// Debugging nirkabel. Aman diulang: proses versi sama hanya menyerahkan dirinya lagi.
+    pub fn activate_desktop(&self) -> Result<()> {
+        let shell =
+            |command: &str| adb_run(&self.adb, &["-s", &self.serial, "shell", command], true);
+        let paths = shell(&format!("pm path {PACKAGE}"))?;
+        let info = shell(&format!("dumpsys package {PACKAGE}"))?;
+        let (Some(apk), Some(version)) = (apk_path(&paths), version_code(&info)) else {
+            return Err(Error::Refused(
+                crate::lang::tr(
+                    "USB: Deskpal belum terpasang di HP ini.",
+                    "USB: Deskpal is not installed on this phone.",
+                )
+                .into(),
+            ));
+        };
+        shell(&format!(
+            "CLASSPATH={apk} setsid nohup app_process /system/bin --nice-name=deskpal_privileged \
+             {HELPER_CLASS} {PACKAGE}.binder {version} >/dev/null 2>&1 & sleep 3"
+        ))?;
+        Ok(())
     }
 
     /// Memasang ulang terusan di port lokal yang sama, sesudah kabel dicabut lalu dipasang lagi.
@@ -232,6 +278,16 @@ impl Drop for Forward {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn helper_command_takes_only_sane_values() {
+        let good = "package:/data/app/~~Ab_c==/com.laksa.deskpal-x1-==/base.apk\r\n";
+        assert!(apk_path(good).is_some());
+        assert!(apk_path("package:/data/app/a;reboot/base.apk").is_none());
+        assert!(apk_path("package:/sdcard/base.apk").is_none());
+        assert_eq!(version_code("  versionCode=36 minSdk=30"), Some(36));
+        assert_eq!(version_code("nothing"), None);
+    }
 
     #[test]
     fn only_cabled_phones_are_listed() {

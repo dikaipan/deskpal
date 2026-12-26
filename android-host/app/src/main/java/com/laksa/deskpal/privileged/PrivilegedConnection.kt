@@ -72,6 +72,9 @@ object PrivilegedConnection {
         retryAttempt = 0
         binder.linkToDeath({ onLost("privileged process died") }, 0)
         _status.value = PrivilegedStatus.Connected(service, report = null, lastPingRttMicros = null)
+        // The daemon may come from somewhere else (the laptop over USB): a retry that is still
+        // pending must not overwrite this connection.
+        attachJob?.cancel()
         scope.launch { refreshReport() }
     }
 
@@ -123,6 +126,7 @@ object PrivilegedConnection {
     }
 
     private suspend fun attach() {
+        if (_status.value is PrivilegedStatus.Connected) return
         _status.value = PrivilegedStatus.Binding
         // A running daemon notices our process and delivers its Binder by itself.
         if (waitConnected(DELIVERY_WAIT_MS)) return
