@@ -17,7 +17,9 @@ The control only goes one way: the PC controls the phone. Deskpal does not contr
 
 It works over your local Wi-Fi. No root, no cable, no account, and nothing goes through our servers because we don't have any.
 
-<img src="docs/assets/windows-client.png" width="420" alt="The Deskpal window on Windows, asking you to choose a phone">
+| On the phone | On Windows |
+|:---:|:---:|
+| <img src="docs/assets/android-app.png" width="260" alt="Deskpal home screen on Android"> | <img src="docs/assets/windows-client.png" width="380" alt="The Deskpal window on Windows, asking you to choose a phone"> |
 
 ## Before you try it
 
