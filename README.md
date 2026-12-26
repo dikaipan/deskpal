@@ -25,6 +25,10 @@ It works over your local Wi-Fi or a USB cable. No root, no account, and nothing 
 
 <div align="center">
 
+<img src="docs/assets/desktop.png" width="820" alt="Android apps side by side in windows on a PC, with a taskbar">
+
+<sub>Desktop mode on the PC (app contents blurred)</sub>
+
 | Home | Settings | Help |
 |:---:|:---:|:---:|
 | <img src="docs/assets/android-app.png" width="240" alt="Deskpal home screen on Android"> | <img src="docs/assets/android-settings.png" width="240" alt="Deskpal settings on Android"> | <img src="docs/assets/android-help.png" width="240" alt="Deskpal help page on Android"> |
