@@ -1,10 +1,10 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Memasang deskpal-relay di PC kantor dan menyalakannya otomatis saat Windows menyala.
+    Memasang deskpal-relay di PC server dan menyalakannya otomatis saat Windows menyala.
     Jalankan sebagai Administrator. Aman dijalankan ulang (memperbarui program; kode tetap berlaku).
 .EXAMPLE
-    powershell -ExecutionPolicy Bypass -File .\pasang.ps1 -Address kantor.contoh-ddns.net
+    powershell -ExecutionPolicy Bypass -File .\pasang.ps1 -Address server.contoh-ddns.net
 .EXAMPLE
     .\pasang.ps1 -Address 127.0.0.1 -Folder C:\Temp\uji -Uji    # hanya siapkan berkas, tanpa mengubah sistem
 #>

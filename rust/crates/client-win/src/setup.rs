@@ -42,23 +42,23 @@ const RELAY_FILES: &[(&str, &[u8])] = &[
     ),
     (
         RELAY_MENU,
-        include_bytes!("../../../../tools/relay-kantor/menu-relay.ps1"),
+        include_bytes!("../../../../tools/relay-server/menu-relay.ps1"),
     ),
     (
         "pasang.ps1",
-        include_bytes!("../../../../tools/relay-kantor/pasang.ps1"),
+        include_bytes!("../../../../tools/relay-server/pasang.ps1"),
     ),
     (
         "tambah-pengguna.ps1",
-        include_bytes!("../../../../tools/relay-kantor/tambah-pengguna.ps1"),
+        include_bytes!("../../../../tools/relay-server/tambah-pengguna.ps1"),
     ),
     (
         "cabut-pengguna.ps1",
-        include_bytes!("../../../../tools/relay-kantor/cabut-pengguna.ps1"),
+        include_bytes!("../../../../tools/relay-server/cabut-pengguna.ps1"),
     ),
     (
         "hapus.ps1",
-        include_bytes!("../../../../tools/relay-kantor/hapus.ps1"),
+        include_bytes!("../../../../tools/relay-server/hapus.ps1"),
     ),
 ];
 #[cfg(not(feature = "bundle-relay"))]

@@ -22,4 +22,4 @@ Kode relay (ADR-022) terlalu panjang untuk disalin pemakai ke HP.
 
 ## Tambahan 2026-12-26: pemasangan relay dari aplikasi desktop
 
-Pemasang client membawa `airdesk-relay.exe` dan skrip `tools/relay-kantor` (fitur cargo `bundle-relay`, dinyalakan `package.ps1`). Tombol di Pengaturan menjalankan `menu-relay.ps1` (WinForms) dengan UAC. Berkas itu berada di folder pemasangan per pengguna, jadi program lain milik pengguna yang sama bisa mengubahnya sebelum dijalankan sebagai admin; diterima untuk PC server yang dikelola sendiri. Tanpa dependensi baru.
+Pemasang client membawa `airdesk-relay.exe` dan skrip `tools/relay-server` (fitur cargo `bundle-relay`, dinyalakan `package.ps1`). Tombol di Pengaturan menjalankan `menu-relay.ps1` (WinForms) dengan UAC. Berkas itu berada di folder pemasangan per pengguna, jadi program lain milik pengguna yang sama bisa mengubahnya sebelum dijalankan sebagai admin; diterima untuk PC server yang dikelola sendiri. Tanpa dependensi baru.

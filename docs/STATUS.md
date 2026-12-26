@@ -87,7 +87,7 @@ Diminta Han sebelum R6 diverifikasi. Rancangan: ADR-022, `protocol/RELAY.md`.
 - [ ] Latensi/bitrate lewat jaringan nyata belum diukur (`docs/measurements/`).
 - [ ] VPS, build Linux, uji dari jaringan berbeda, bukti lalu lintas di relay hanya TLS.
 
-Paket PC kantor (`tools\scripts\r7-paket-kantor.ps1`, lihat `docs/RELAY-KANTOR.md`): bagian tanpa
+Paket PC server (`tools\scripts\r7-paket-server.ps1`, lihat `docs/RELAY-SERVER.md`): bagian tanpa
 hak Administrator diuji; pemasangan otomatis belum.
 
 Undangan relay (ADR-025): `rust\build.ps1`, `assembleDebug`, m7/m8/m9/r6Checks lulus.
@@ -844,7 +844,7 @@ Paket `rust\package.ps1` kini membawa relay. Di aplikasi terpasang: Pengaturan >
 - [x] Jendela diuji dengan -Uji (tanpa mengubah Windows): siapkan berkas, tambah pengguna. Tombol tampil di Pengaturan.
 - [ ] Belum dicoba: pemasangan sungguhan dengan Administrator (izin folder, firewall, tugas otomatis, restart), Cabut, Lepas server, dialog simpan undangan.
 
-### Verifikasi Manual (di PC kantor)
+### Verifikasi Manual (di PC server)
 1. Jalankan `airdesk-setup-0.10.0-x64.exe`, buka AirDesk, Pengaturan, "Server internet…", setujui permintaan Administrator.
 2. Isi alamat publik PC, tekan "Pasang / perbarui server"; teruskan port 47900 di router.
 3. Isi nama, "Tambah pengguna", simpan berkas `.airdesk`, buka di laptop pengguna lewat "Buka undangan internet…".

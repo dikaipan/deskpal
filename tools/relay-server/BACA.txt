@@ -1,7 +1,7 @@
-RELAY DESKPAL UNTUK PC KANTOR
+RELAY DESKPAL UNTUK PC SERVER
 
 Sebelum memasang
-- Tanyakan penyedia internet: kantor punya IP publik, atau CGNAT? Bila CGNAT, cara ini tidak bisa dipakai.
+- Tanyakan penyedia internet: lokasi server punya IP publik, atau CGNAT? Bila CGNAT, cara ini tidak bisa dipakai.
 - Minta izin pengelola jaringan: ini membuka satu port ke internet.
 - Kunci IP lokal PC ini di router, teruskan TCP 47900 ke PC ini.
 - Matikan mode tidur (Settings > System > Power).

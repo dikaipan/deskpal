@@ -10,18 +10,18 @@
 Kode berisi alamat IP PC. Bila IP berubah, jalankan lagi dengan `-NewCode`
 (atau kunci IP-nya di router).
 
-## Pindah ke PC kantor
+## Pindah ke PC server
 
-Supaya bisa dipakai dari jaringan lain, PC kantor harus bisa dijangkau dari internet:
+Supaya bisa dipakai dari jaringan lain, PC server harus bisa dijangkau dari internet:
 
-- IP publik di router kantor (bukan CGNAT), tetap atau lewat DDNS. Tanyakan ke penyedia internet.
+- IP publik di router di lokasi server (bukan CGNAT), tetap atau lewat DDNS. Tanyakan ke penyedia internet.
   Bila CGNAT, port forwarding tidak akan berfungsi; pakai VPS.
-- Router meneruskan TCP 47900 ke PC kantor; IP lokal PC kantor dikunci.
-- Windows Firewall di PC kantor mengizinkan `deskpal-relay.exe` (inbound TCP 47900).
-- Izin pengelola jaringan kantor: ini membuka satu port ke internet.
+- Router meneruskan TCP 47900 ke PC server; IP lokal PC server dikunci.
+- Windows Firewall di PC server mengizinkan `deskpal-relay.exe` (inbound TCP 47900).
+- Izin pengelola jaringan di lokasi server: ini membuka satu port ke internet.
 
-Buat paket di PC pengembang: `.\tools\scripts\r7-paket-kantor.ps1` menghasilkan
-`dist\deskpal-relay-kantor.zip`. PC kantor tidak perlu Rust atau Git. Ekstrak di sana, lalu ikuti
+Buat paket di PC pengembang: `.\tools\scripts\r7-paket-server.ps1` menghasilkan
+`dist\deskpal-relay-server.zip`. PC server tidak perlu Rust atau Git. Ekstrak di sana, lalu ikuti
 `BACA.txt`: `pasang.ps1` sebagai Administrator memasang relay yang menyala sendiri saat Windows
 dinyalakan; `tambah-pengguna.ps1` / `cabut-pengguna.ps1` mengelola HP. Kode dari PC rumah tidak
 dipakai lagi.
