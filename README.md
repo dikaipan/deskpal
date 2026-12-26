@@ -20,13 +20,16 @@ You need Android 11 or newer and 64-bit Windows 11.
 
 ## What you can do
 
-- Run several Android apps side by side in windows, in landscape or portrait.
-- Hear the phone's app audio on the PC. The microphone is not recorded.
-- Share the clipboard both ways, if you turn it on.
-- Drag a file onto the window to send it to the phone.
-- Ride out a short Wi-Fi drop without losing your open windows.
-- Use mirror mode instead, to see and control the phone's real screen.
-- Switch between English and Indonesian.
+| | Feature | What it does |
+|---|---|---|
+| 🖥️ | **A real desktop** | Run several Android apps side by side in windows, in landscape or portrait. |
+| 📡 | **Wireless** | Works over your local Wi-Fi, and the PC finds the phone by itself. |
+| 🔒 | **Paired and encrypted** | TLS 1.3 both ways. You compare a code once, on both screens. |
+| 🔊 | **Audio** | App sound plays on the PC. The microphone is not recorded. |
+| 📋 | **Clipboard and files** | Share the clipboard both ways if you turn it on, and drag a file onto the window to send it. |
+| 🔁 | **Reconnects** | A short Wi-Fi drop doesn't cost you your open windows. |
+| 🪞 | **Mirror mode** | See and control the phone's real screen instead. |
+| 🌏 | **Two languages** | English and Indonesian. |
 
 Two things are experimental: showing the desktop on a TV, and connecting from another network through a relay that you host yourself.
 
