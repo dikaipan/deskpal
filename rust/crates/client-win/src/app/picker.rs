@@ -583,6 +583,12 @@ impl Picker {
             // SAFETY: tombol milik jendela ini.
             let _ = unsafe { SetWindowTextW(self.item(id), &HSTRING::from(text)) };
         }
+        // Tombol gambar-sendiri tidak ikut tergambar ulang bersama induknya: tab yang tidak
+        // diklik akan tetap tampak aktif.
+        for id in [TAB_WIFI, TAB_USB] {
+            // SAFETY: tombol milik jendela ini.
+            let _ = unsafe { InvalidateRect(Some(self.item(id)), None, true) };
+        }
         self.redraw();
     }
 
