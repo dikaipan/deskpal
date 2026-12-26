@@ -39,10 +39,17 @@ impl Security for TrustSecurity {
         if !trusted {
             return; // "Izinkan sekali": tidak ada yang disimpan di kedua sisi
         }
+        // Alamat kosong (sambungan USB) tidak menghapus alamat Wi-Fi yang sudah dikenal.
+        let last_host = if self.host.is_empty() {
+            let known = self.trust.find(host_fp_hex);
+            known.map(|p| p.last_host.clone()).unwrap_or_default()
+        } else {
+            self.host.clone()
+        };
         self.trust.put(TrustedPhone {
             fingerprint_hex: host_fp_hex.to_owned(),
             name: phone_name.to_owned(),
-            last_host: self.host.clone(),
+            last_host,
         });
         if let Some(path) = &self.trust_path
             && let Err(e) = self.trust.save_to(path)

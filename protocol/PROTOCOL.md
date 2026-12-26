@@ -35,7 +35,7 @@ u8  payload[length]
 
 | Type | Nama | Arah | Payload |
 |---|---|---|---|
-| 0x0001 | HELLO | C→H | `u32 magic` = `0x4B4E4C4C` ("LLNK"), `u16 version` = 1, `u16 reserved`, `string client_name`, `string launch` (komponen Android untuk dibuka sebagai jendela di desktop; kosong = desktop saja), `u16 fps` (fps yang diminta; 0 = 60), `u8 flags` (bit0 = client belum mempercayai HP ini → HP wajib pairing walau ia mempercayai client) |
+| 0x0001 | HELLO | C→H | `u32 magic` = `0x4B4E4C4C` ("LLNK"), `u16 version` = 1, `u16 reserved`, `string client_name`, `string launch` (komponen Android untuk dibuka sebagai jendela di desktop; kosong = desktop saja), `u16 fps` (fps yang diminta; 0 = 60), `u8 flags` (bit0 = client belum mempercayai HP ini → HP wajib pairing walau ia mempercayai client; bit1 = resume; bit2 = minta mode Desktop, bit3 = minta mode Cermin, tanpa keduanya = pilihan di HP, ADR-027) |
 | 0x0002 | WELCOME | H→C | `u32 session_id`, `u16 width`, `u16 height`, `u16 dpi`, `u8 codec` (1 = H.264), `u8 reserved`, `u64 host_time_us`, `u16 fps` (opsional, M5: fps yang dipilih HP) |
 | 0x0003 | ERROR | H→C | `u32 code`, `string message`. Kode: 1 = versi tidak didukung, 2 = busy, 3 = gagal membuat sesi, 4 = pairing ditolak di HP, 5 = pairing habis waktu (60 s), 6 = laptop lain sedang pairing, 7 = sesi yang diminta untuk resume sudah tidak ada (lihat Resume) |
 | 0x0004 | PAIRING_REQUIRED | H→C | `string phone_name`, `u8[32] commitment` |

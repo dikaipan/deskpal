@@ -26,7 +26,7 @@ checksum = "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600"
 
 [[package]]
 name = "client-win"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "link-proto",
  "link-security",
@@ -58,11 +58,11 @@ checksum = "8cccbe505377e09edd634cc071be482879f2a2c6e8503a71693da34dba924308"
 
 [[package]]
 name = "link-proto"
-version = "0.10.0"
+version = "0.11.0"
 
 [[package]]
 name = "link-security"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "windows",
 ]
@@ -110,7 +110,7 @@ dependencies = [
 
 [[package]]
 name = "relay"
-version = "0.10.0"
+version = "0.11.0"
 dependencies = [
  "link-proto",
  "rustls",

@@ -51,6 +51,8 @@ pub struct ConnectOptions {
     pub resumable: bool,
     /// Sesi yang dipulihkan; 0 = sesi baru.
     pub resume_session_id: u32,
+    /// `hello_flag::DESKTOP` / `MIRROR`; 0 = pilihan di HP.
+    pub mode_flags: u8,
     pub connect_timeout: Duration,
 }
 
@@ -65,6 +67,7 @@ impl ConnectOptions {
             fps: 0,
             resumable: false,
             resume_session_id: 0,
+            mode_flags: 0,
             connect_timeout: Duration::from_secs(5),
         }
     }
@@ -223,7 +226,8 @@ impl LinkClient {
                         hello_flag::RESUME
                     } else {
                         0
-                    }),
+                    })
+                    | (options.mode_flags & (hello_flag::DESKTOP | hello_flag::MIRROR)),
                 resume_session_id: options.resume_session_id,
             }),
         )?;

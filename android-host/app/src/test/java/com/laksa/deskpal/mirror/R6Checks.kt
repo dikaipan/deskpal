@@ -22,5 +22,11 @@ fun main() {
     check(MirrorMapping.editText("halo", 0, 0, "", delete = 1) == ("alo" to 0))
     check(MirrorMapping.editText("halo", 3, 1, "i") == ("hio" to 2))
     check(MirrorMapping.editText("a😀", 3, 3, "", delete = -1) == ("a" to 1))
+
+    // The laptop's Desktop / Mirror choice wins; without one the phone's own choice applies.
+    check(!MirrorMapping.wantsMirror(0, chosenMirror = false) && MirrorMapping.wantsMirror(0, chosenMirror = true))
+    check(!MirrorMapping.wantsMirror(4, chosenMirror = true))
+    check(MirrorMapping.wantsMirror(8, chosenMirror = false))
+    check(!MirrorMapping.wantsMirror(1 or 2 or 4, chosenMirror = true))
     println("R6 checks passed")
 }

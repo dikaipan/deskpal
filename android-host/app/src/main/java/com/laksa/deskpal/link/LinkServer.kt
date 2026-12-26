@@ -8,6 +8,7 @@ import android.util.Log
 import com.laksa.deskpal.BuildConfig
 import com.laksa.deskpal.host.HostService
 import com.laksa.deskpal.mirror.HostMode
+import com.laksa.deskpal.mirror.MirrorMapping
 import com.laksa.deskpal.mirror.MirrorSession
 import com.laksa.deskpal.link.security.LinkIdentity
 import com.laksa.deskpal.link.security.LinkTls
@@ -240,7 +241,7 @@ object LinkServer {
                 }
             }
             val service = (PrivilegedConnection.status.value as? PrivilegedStatus.Connected)?.service
-            val mirror = HostMode.mode.value == HostMode.MIRROR
+            val mirror = MirrorMapping.wantsMirror(helloFlags, HostMode.mode.value == HostMode.MIRROR)
             if (service == null && (if (requestedSession == 0) !mirror else session is LinkSession)) {
                 sendError(output, LinkProtocol.ERROR_SESSION, "privileged process not connected")
                 return

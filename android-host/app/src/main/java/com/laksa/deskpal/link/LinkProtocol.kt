@@ -61,6 +61,9 @@ object LinkProtocol {
 
     const val HELLO_FLAG_PAIR = 1
     const val HELLO_FLAG_RESUME = 2
+    /** The laptop asks for this mode for one session; neither bit = the mode chosen on the phone. */
+    const val HELLO_FLAG_DESKTOP = 4
+    const val HELLO_FLAG_MIRROR = 8
     const val GOODBYE = 0x0070
     const val PAIR_RESULT_TRUSTED = 1
     const val PAIR_RESULT_ONCE = 2

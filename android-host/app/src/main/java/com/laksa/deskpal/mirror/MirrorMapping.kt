@@ -1,5 +1,7 @@
 package com.laksa.deskpal.mirror
 
+import com.laksa.deskpal.link.LinkProtocol
+
 /**
  * Pure geometry and text rules of Mirror mode (checked by R6Checks).
  *
@@ -7,6 +9,13 @@ package com.laksa.deskpal.mirror
  * rotates, Android letterboxes the screen inside that frame; [toScreen] undoes exactly that.
  */
 object MirrorMapping {
+    /** Mirror or desktop for a new session: the laptop's request (HELLO flags) wins over the phone's choice. */
+    fun wantsMirror(helloFlags: Int, chosenMirror: Boolean): Boolean = when {
+        helloFlags and LinkProtocol.HELLO_FLAG_DESKTOP != 0 -> false
+        helloFlags and LinkProtocol.HELLO_FLAG_MIRROR != 0 -> true
+        else -> chosenMirror
+    }
+
 
     /** Video size for a screen: same shape, long side at most [maxLong], both sides multiples of 16. */
     fun videoSize(screenWidth: Int, screenHeight: Int, maxLong: Int = 1920): Pair<Int, Int> {

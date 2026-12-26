@@ -21,7 +21,7 @@ Deskpal opens a second screen inside the phone that you can't see, puts a taskba
 
 The control only goes one way: the PC controls the phone. Deskpal does not control your PC from the phone.
 
-It works over your local Wi-Fi. No root, no cable, no account, and nothing goes through our servers because we don't have any.
+It works over your local Wi-Fi or a USB cable. No root, no account, and nothing goes through our servers because we don't have any.
 
 <div align="center">
 
@@ -47,11 +47,12 @@ You need Android 11 or newer and 64-bit Windows 11.
 |---|---|---|
 | 🖥️ | **A real desktop** | Run several Android apps side by side in windows, in landscape or portrait. |
 | 📡 | **Wireless** | Works over your local Wi-Fi, and the PC finds the phone by itself. |
+| 🔌 | **USB cable** | Plug the phone in and pick it on the USB tab. No addresses or commands. |
 | 🔒 | **Paired and encrypted** | TLS 1.3 both ways. You compare a code once, on both screens. |
 | 🔊 | **Audio** | App sound plays on the PC. The microphone is not recorded. |
 | 📋 | **Clipboard and files** | Share the clipboard both ways if you turn it on, and drag a file onto the window to send it. |
 | 🔁 | **Reconnects** | A short Wi-Fi drop doesn't cost you your open windows. |
-| 🪞 | **Mirror mode** | See and control the phone's real screen instead. |
+| 🪞 | **Mirror mode** | See and control the phone's real screen instead. Choose Desktop or Mirror on the PC. |
 | 🌏 | **Two languages** | English and Indonesian. |
 
 Two things are experimental: showing the desktop on a TV, and connecting from another network through a relay that you host yourself.
@@ -60,8 +61,10 @@ Two things are experimental: showing the desktop on a TV, and connecting from an
 
 1. Install the APK from [Releases](https://github.com/dikaipan/deskpal/releases) on the phone, open it, and follow the steps it shows you.
 2. Install Deskpal on the PC, using the installer from [Releases](https://github.com/dikaipan/deskpal/releases). It isn't signed, so Windows will probably warn you (More info, then Run anyway).
-3. Put both on the same Wi-Fi, open Deskpal on the PC, and pick your phone.
+3. Put both on the same Wi-Fi, open Deskpal on the PC, pick your phone, and choose Desktop or Mirror.
 4. The first time, check that both screens show the same code before you accept.
+
+**Over USB:** turn on USB debugging on the phone, plug in the cable, tap Allow, then open the USB cable tab on the PC. This uses `adb` from Google's Platform Tools; if the PC doesn't have it, the app offers to install it with winget.
 
 `Right Ctrl + F` toggles full screen and `Win + R` rotates the desktop. After restarting the phone, open Deskpal there and tap "Activate again".
 

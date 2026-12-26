@@ -21,17 +21,19 @@ use windows::Win32::UI::WindowsAndMessaging::{
     DestroyWindow, DispatchMessageW, DrawIconEx, GWLP_USERDATA, GetMessageW, GetWindowLongPtrW,
     GetWindowTextW, HICON, HMENU, IDC_ARROW, IMAGE_ICON, IsDialogMessageW, IsWindow,
     LR_DEFAULTCOLOR, LoadCursorW, LoadIconW, LoadImageW, MSG, PostMessageW, PostQuitMessage,
-    RegisterClassExW, SW_HIDE, SW_SHOW, SW_SHOWNORMAL, SendMessageW, SetWindowLongPtrW,
+    RegisterClassExW, SW_HIDE, SW_SHOW, SW_SHOWNORMAL, SendMessageW, SetTimer, SetWindowLongPtrW,
     SetWindowTextW, ShowWindow, TranslateMessage, WINDOW_EX_STYLE, WINDOW_STYLE, WM_APP, WM_CLOSE,
     WM_COMMAND, WM_CTLCOLORBTN, WM_CTLCOLORLISTBOX, WM_CTLCOLORSTATIC, WM_DESTROY, WM_DRAWITEM,
-    WM_PAINT, WM_SETFONT, WNDCLASSEXW, WS_CAPTION, WS_CHILD, WS_CLIPCHILDREN, WS_EX_APPWINDOW,
-    WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
+    WM_PAINT, WM_SETFONT, WM_TIMER, WNDCLASSEXW, WS_CAPTION, WS_CHILD, WS_CLIPCHILDREN,
+    WS_EX_APPWINDOW, WS_MINIMIZEBOX, WS_OVERLAPPED, WS_SYSMENU, WS_TABSTOP, WS_VISIBLE, WS_VSCROLL,
 };
 use windows::core::{HSTRING, PCWSTR, w};
 
 use super::{Result, drain_quit, instance, theme, win};
 use crate::brand::PRODUCT_NAME;
 use crate::discovery::{self, DiscoveredPhone};
+use crate::usb;
+use link_proto::hello_flag;
 use link_proto::relay::{Code, LAPTOP_CODE};
 use windows::Win32::UI::Controls::Dialogs::{
     GetOpenFileNameW, OFN_FILEMUSTEXIST, OFN_NOCHANGEDIR, OFN_PATHMUSTEXIST, OPENFILENAMEW,
@@ -58,6 +60,16 @@ const LANGUAGE: usize = 111;
 const CREDIT: usize = 112;
 const INVITE: usize = 113;
 const RELAY: usize = 114;
+const TAB_WIFI: usize = 115;
+const TAB_USB: usize = 116;
+const MODE_DESKTOP: usize = 117;
+const MODE_MIRROR: usize = 118;
+const INSTALL_ADB: usize = 119;
+
+/// Jeda pemeriksaan kabel otomatis (ms).
+const USB_POLL_MS: u32 = 3000;
+/// Pilihan jalur dan mode yang diingat antar pemakaian, di folder data.
+const PREFS_FILE: &str = "picker.txt";
 
 fn relay_menu() -> Option<std::path::PathBuf> {
     let exe = std::env::current_exe().ok()?;
@@ -73,6 +85,9 @@ fn guide() -> &'static str {
 3. Di sini pilih HP Anda, lalu tekan Sambungkan.\n\
 4. Cocokkan kode 6 angka, lalu di HP pilih Percayai.\n\
 HP tidak muncul? Pilih Ketik alamat HP; alamatnya ada di Beranda HP.\n\n\
+LEWAT KABEL USB\n\
+Nyalakan USB debugging di Opsi pengembang HP, colok kabel, pilih Izinkan di HP, \
+lalu di sini buka tab Kabel USB.\n\n\
 DARI JARINGAN LAIN\n\
 Perlu server relay sendiri yang memberi kode HP dan kode laptop. \
 Pasangkan dulu lewat Wi-Fi, tempel kode HP di Pengaturan HP bagian Jaringan lain, \
@@ -86,6 +101,9 @@ lalu di HP buka Pengaturan, TV, Tampilkan di TV.",
 3. Here choose your phone, then press Connect.\n\
 4. Compare the 6-digit code, then choose Trust on the phone.\n\
 Phone not listed? Choose Enter phone address; the address is on the phone's Home.\n\n\
+OVER A USB CABLE\n\
+Turn on USB debugging in the phone's Developer options, plug in the cable, tap Allow on the phone, \
+then open the USB cable tab here.\n\n\
 FROM ANOTHER NETWORK\n\
 You need your own relay server, which gives a phone code and a laptop code. \
 Pair over Wi-Fi first, paste the phone code in the phone's Settings under Other networks, \
@@ -98,7 +116,7 @@ then on the phone open Settings, TV, Show on TV.",
 
 /// Ukuran area klien pada 96 DPI.
 const WIDTH: i32 = 640;
-const HEIGHT: i32 = 660;
+const HEIGHT: i32 = 688;
 
 /// Isi jendela: satu tujuan per layar.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -119,6 +137,12 @@ const EM_SETCUEBANNER: u32 = 0x1501;
 /// Hasil pencarian dari thread DNS-SD.
 type Found = std::result::Result<Vec<DiscoveredPhone>, String>;
 
+/// Satu hasil thread pencarian; `network` kosong bila hanya kabel yang diperiksa.
+struct Scanned {
+    network: Option<Found>,
+    usb: usb::Scan,
+}
+
 /// Satu baris daftar HP.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(super) struct Row {
@@ -131,6 +155,40 @@ pub(super) struct Row {
     pub port: Option<u16>,
     /// Sidik jari penuh HP tepercaya.
     pub fingerprint: Option<String>,
+    /// Nomor seri adb untuk HP yang tersambung kabel.
+    pub usb: Option<String>,
+}
+
+/// Baris untuk HP di kabel.
+fn usb_rows(scan: &usb::Scan) -> Vec<Row> {
+    scan.devices
+        .iter()
+        .map(|d| Row {
+            title: if d.model.is_empty() {
+                crate::lang::tr("HP Android", "Android phone").into()
+            } else {
+                d.model.clone()
+            },
+            detail: if d.authorized {
+                crate::lang::tr(
+                    "Kabel USB · siap disambungkan",
+                    "USB cable · ready to connect",
+                )
+                .into()
+            } else {
+                crate::lang::tr(
+                    "Di HP, tekan Izinkan pada dialog USB debugging",
+                    "On the phone, tap Allow in the USB debugging dialog",
+                )
+                .into()
+            },
+            online: d.authorized,
+            host: "127.0.0.1".into(),
+            port: None,
+            fingerprint: None,
+            usb: Some(d.serial.clone()),
+        })
+        .collect()
 }
 
 /// Kode laptop disimpan di samping `trusted.dat`; isinya rahasia milik pengguna ini.
@@ -160,6 +218,7 @@ fn internet_row(code: String) -> Row {
         host: code,
         port: None,
         fingerprint: None,
+        usb: None,
     }
 }
 
@@ -181,6 +240,7 @@ fn rows(trust: &TrustStore, found: &[DiscoveredPhone]) -> Vec<Row> {
             host: p.last_host.clone(),
             port: None,
             fingerprint: Some(p.fingerprint_hex.clone()),
+            usb: None,
         })
         .collect();
     for phone in found {
@@ -197,6 +257,7 @@ fn rows(trust: &TrustStore, found: &[DiscoveredPhone]) -> Vec<Row> {
             host: phone.host.clone(),
             port: Some(phone.port),
             fingerprint,
+            usb: None,
         };
         match rows
             .iter_mut()
@@ -222,6 +283,10 @@ pub(super) struct Choice {
     pub port: Option<u16>,
     pub fingerprint: Option<String>,
     pub pair: bool,
+    /// Nomor seri adb bila disambungkan lewat kabel.
+    pub usb: Option<String>,
+    /// `hello_flag::DESKTOP` atau `MIRROR`.
+    pub mode: u8,
 }
 
 impl Default for Choice {
@@ -235,6 +300,8 @@ impl Default for Choice {
             port: None,
             fingerprint: None,
             pair: false,
+            usb: None,
+            mode: hello_flag::DESKTOP,
         }
     }
 }
@@ -250,7 +317,11 @@ struct Picker {
     rows: RefCell<Vec<Row>>,
     /// Baris yang terakhir dipilih; alamatnya disalin ke kotak alamat.
     selected: RefCell<Option<Row>>,
-    scan: RefCell<Option<Receiver<Found>>>,
+    scan: RefCell<Option<Receiver<Scanned>>>,
+    /// Tab "Kabel USB" sedang dipilih.
+    usb_tab: Cell<bool>,
+    usb: RefCell<usb::Scan>,
+    found: RefCell<Vec<DiscoveredPhone>>,
     trust_path: std::path::PathBuf,
     view: Cell<View>,
     status: RefCell<String>,
@@ -325,6 +396,10 @@ impl Picker {
         for (id, text) in [
             (REFRESH, crate::lang::tr("Cari ulang", "Search again")),
             (CONNECT, crate::lang::tr("Sambungkan", "Connect")),
+            (
+                INSTALL_ADB,
+                crate::lang::tr("Pasang adb (lewat winget)", "Install adb (with winget)"),
+            ),
             (SHOW_GUIDE, crate::lang::tr("Panduan", "Guide")),
         ] {
             // SAFETY: tombol milik jendela ini.
@@ -352,14 +427,14 @@ impl Picker {
         button(
             crate::lang::tr("Cari ulang", "Search again"),
             REFRESH,
-            [488, 142, 120, 34],
+            [488, 150, 120, 34],
         );
         // LBS_NOTIFY | LBS_OWNERDRAWFIXED | LBS_HASSTRINGS | LBS_NOINTEGRALHEIGHT
         let list = self.child(
             w!("LISTBOX"),
             "",
             PHONES,
-            [32, 204, 576, 240],
+            [32, 214, 576, 172],
             WS_TABSTOP.0 | WS_VSCROLL.0 | 0x0001 | 0x0010 | 0x0040 | 0x0100,
         );
         // SAFETY: pesan ke kontrol daftar yang baru dibuat.
@@ -368,7 +443,7 @@ impl Picker {
                 list,
                 LB_SETITEMHEIGHT,
                 Some(WPARAM(0)),
-                Some(LPARAM(self.s(80) as isize)),
+                Some(LPARAM(self.s(84) as isize)),
             )
         };
         // ES_AUTOHSCROLL
@@ -376,7 +451,7 @@ impl Picker {
             w!("EDIT"),
             "",
             ADDRESS,
-            [48, 220, 544, 26],
+            [48, 230, 544, 26],
             WS_TABSTOP.0 | 0x0080,
         );
         let cue = HSTRING::from(crate::lang::tr(
@@ -409,37 +484,46 @@ impl Picker {
         .into_iter()
         .enumerate()
         {
-            button(title, id, [32, 204 + index as i32 * 70, 576, 62]);
+            button(title, id, [32, 218 + index as i32 * 70, 576, 62]);
         }
         button(
             crate::lang::tr("Buka undangan internet…", "Open internet invitation…"),
             INVITE,
-            [32, 396, 576, 40],
+            [32, 362, 576, 30],
         );
         button(
             crate::lang::tr("Sambungkan", "Connect"),
             CONNECT,
-            [32, 478, 576, 48],
+            [32, 516, 576, 50],
         );
         button(
             crate::lang::tr("Ketik alamat HP", "Enter phone address"),
             SHOW_ADDRESS,
-            [24, 572, 200, 34],
+            [24, 606, 200, 34],
         );
         button(
             crate::lang::tr("Pengaturan", "Settings"),
             SHOW_SETTINGS,
-            [476, 572, 140, 34],
+            [476, 606, 140, 34],
         );
         button(
             crate::lang::tr("Panduan", "Guide"),
             SHOW_GUIDE,
-            [260, 572, 120, 34],
+            [260, 606, 120, 34],
         );
-        button("Server internet…", RELAY, [24, 572, 200, 34]);
-        button(super::credit::TEXT, CREDIT, [170, 618, 300, 30]);
+        button("Server internet…", RELAY, [24, 606, 200, 34]);
+        button(super::credit::TEXT, CREDIT, [170, 650, 300, 30]);
+        button("Wi-Fi", TAB_WIFI, [32, 100, 286, 40]);
+        button("USB", TAB_USB, [322, 100, 286, 40]);
+        button("Desktop", MODE_DESKTOP, [32, 440, 284, 62]);
+        button("Mirror", MODE_MIRROR, [324, 440, 284, 62]);
+        button(
+            crate::lang::tr("Pasang adb (lewat winget)", "Install adb (with winget)"),
+            INSTALL_ADB,
+            [180, 340, 280, 36],
+        );
         self.restore();
-        self.fill(&[]);
+        self.fill();
         self.layout();
         self.start_scan();
     }
@@ -452,6 +536,14 @@ impl Picker {
         let settings = view == View::Settings;
         for (id, visible) in [
             (REFRESH, phones),
+            (TAB_WIFI, phones),
+            (TAB_USB, phones),
+            (MODE_DESKTOP, !settings),
+            (MODE_MIRROR, !settings),
+            (
+                INSTALL_ADB,
+                phones && empty && self.usb_tab.get() && !self.usb.borrow().adb,
+            ),
             (PHONES, phones && !empty),
             (ADDRESS, view == View::Address),
             (INVITE, view == View::Address),
@@ -513,7 +605,7 @@ impl Picker {
     /// Kembali dari sesi: alamat terakhir tetap terisi dan tetap terikat ke sidik jarinya.
     fn restore(&self) {
         let choice = self.choice.borrow();
-        if choice.host.is_empty() {
+        if choice.host.is_empty() || choice.usb.is_some() {
             return;
         }
         // SAFETY: kotak alamat milik jendela ini.
@@ -525,20 +617,26 @@ impl Picker {
             host: choice.host.clone(),
             port: choice.port,
             fingerprint: choice.fingerprint.clone(),
+            usb: None,
         });
     }
 
-    /// Menampilkan HP tersimpan + hasil pencarian.
-    fn fill(&self, found: &[DiscoveredPhone]) {
+    /// Menampilkan HP tersimpan + hasil pencarian, atau HP di kabel.
+    fn fill(&self) {
         let trust = TrustStore::load_from(&self.trust_path).unwrap_or_else(|e| {
             println!("daftar HP tepercaya tidak bisa dibaca: {e}");
             TrustStore::default()
         });
         let list = self.item(PHONES);
-        let mut new = rows(&trust, found);
-        if let Some(code) = saved_code(&self.trust_path) {
-            new.push(internet_row(code));
-        }
+        let new = if self.usb_tab.get() {
+            usb_rows(&self.usb.borrow())
+        } else {
+            let mut new = rows(&trust, &self.found.borrow());
+            if let Some(code) = saved_code(&self.trust_path) {
+                new.push(internet_row(code));
+            }
+            new
+        };
         let titles: Vec<HSTRING> = new.iter().map(|r| HSTRING::from(&r.title)).collect();
         *self.rows.borrow_mut() = new;
         // SAFETY: pesan ke kontrol daftar; string hidup sampai SendMessage kembali.
@@ -561,7 +659,8 @@ impl Picker {
                 .as_ref()
                 .and_then(|old| {
                     rows.iter().position(|r| {
-                        r.fingerprint == old.fingerprint
+                        r.usb == old.usb
+                            && r.fingerprint == old.fingerprint
                             && (r.fingerprint.is_some() || r.host == old.host)
                     })
                 })
@@ -575,23 +674,41 @@ impl Picker {
     }
 
     fn start_scan(&self) {
+        self.scan_for(true);
+    }
+
+    /// `network` = cari juga lewat DNS-SD; tanpa itu hanya kabel yang diperiksa, tanpa status.
+    fn scan_for(&self, network: bool) {
         if self.scan.borrow().is_some() {
             return;
         }
-        // SAFETY: tombol milik jendela ini.
-        unsafe {
-            let _ = EnableWindow(self.item(REFRESH), false);
+        if network {
+            // SAFETY: tombol milik jendela ini.
+            unsafe {
+                let _ = EnableWindow(self.item(REFRESH), false);
+            }
+            self.status(if self.usb_tab.get() {
+                crate::lang::tr("Memeriksa kabel USB…", "Checking the USB cable…")
+            } else {
+                crate::lang::tr(
+                    "Mencari HP di jaringan…",
+                    "Searching the network for phones…",
+                )
+            });
         }
-        self.status(crate::lang::tr(
-            "Mencari HP di jaringan…",
-            "Searching the network for phones…",
-        ));
         let (tx, rx) = channel();
         *self.scan.borrow_mut() = Some(rx);
         let hwnd = self.hwnd.get().0 as usize;
         std::thread::spawn(move || {
-            let found = discovery::discover(Duration::from_millis(2500)).map_err(|e| e.to_string());
-            if tx.send(found).is_ok() {
+            let cable = std::thread::spawn(usb::scan);
+            let found = network.then(|| {
+                discovery::discover(Duration::from_millis(2500)).map_err(|e| e.to_string())
+            });
+            let result = Scanned {
+                network: found,
+                usb: cable.join().unwrap_or_default(),
+            };
+            if tx.send(result).is_ok() {
                 // SAFETY: hanya mengirim pesan; gagal bila jendela sudah ditutup.
                 let _ = unsafe {
                     PostMessageW(Some(HWND(hwnd as *mut _)), SCAN_DONE, WPARAM(0), LPARAM(0))
@@ -614,12 +731,25 @@ impl Picker {
         unsafe {
             let _ = EnableWindow(self.item(REFRESH), true);
         }
-        if let Err(e) = &result {
-            println!("{e}");
-        }
-        let failed = result.is_err();
-        self.fill(&result.unwrap_or_default());
-        self.status(if failed {
+        let changed = self.usb.borrow().devices != result.usb.devices
+            || self.usb.borrow().adb != result.usb.adb;
+        *self.usb.borrow_mut() = result.usb;
+        let failed = match result.network {
+            Some(Ok(found)) => {
+                *self.found.borrow_mut() = found;
+                false
+            }
+            Some(Err(e)) => {
+                println!("{e}");
+                self.found.borrow_mut().clear();
+                true
+            }
+            // Pemeriksaan kabel berkala: diam bila tidak ada yang berubah.
+            None if !changed => return,
+            None => false,
+        };
+        self.fill();
+        self.status(if failed && !self.usb_tab.get() {
             crate::lang::tr(
                 "Pencarian otomatis tidak tersedia. Pilih Ketik alamat HP.",
                 "Automatic search is unavailable. Choose Enter phone address.",
@@ -628,6 +758,66 @@ impl Picker {
             ""
         });
         self.layout();
+    }
+
+    /// Pindah tab Wi-Fi / Kabel USB.
+    fn show_transport(&self, usb: bool) {
+        self.usb_tab.set(usb);
+        *self.selected.borrow_mut() = None;
+        self.save_prefs();
+        self.fill();
+        self.status("");
+        self.layout();
+        self.start_scan();
+    }
+
+    fn set_mode(&self, mode: u8) {
+        self.choice.borrow_mut().mode = mode;
+        self.save_prefs();
+        self.redraw();
+        for id in [MODE_DESKTOP, MODE_MIRROR] {
+            // SAFETY: gambar ulang tombol.
+            let _ = unsafe { InvalidateRect(Some(self.item(id)), None, true) };
+        }
+    }
+
+    fn save_prefs(&self) {
+        let text = format!(
+            "{} {}",
+            u8::from(self.usb_tab.get()),
+            self.choice.borrow().mode
+        );
+        if let Err(e) = std::fs::write(self.trust_path.with_file_name(PREFS_FILE), text) {
+            println!("pilihan tidak bisa disimpan: {e}");
+        }
+    }
+
+    /// Memasang adb dengan winget di jendela perintah yang terlihat; pengguna menyetujui sendiri.
+    fn install_adb(&self) {
+        let root = std::env::var_os("SystemRoot").unwrap_or_else(|| "C:\\Windows".into());
+        let cmd = std::path::PathBuf::from(root).join("System32\\cmd.exe");
+        // SAFETY: semua string hidup sampai panggilan kembali.
+        let result = unsafe {
+            ShellExecuteW(
+                Some(self.hwnd.get()),
+                w!("open"),
+                &HSTRING::from(cmd.as_os_str()),
+                w!("/k winget install -e --id Google.PlatformTools"),
+                PCWSTR::null(),
+                SW_SHOWNORMAL,
+            )
+        };
+        self.status(if result.0 as usize <= 32 {
+            crate::lang::tr(
+                "Jendela pemasangan tidak bisa dibuka.",
+                "The installer window could not be opened.",
+            )
+        } else {
+            crate::lang::tr(
+                "Sesudah winget selesai, HP muncul di sini otomatis.",
+                "When winget finishes, the phone appears here automatically.",
+            )
+        });
     }
 
     fn select(&self) {
@@ -641,8 +831,10 @@ impl Picker {
             .ok()
             .and_then(|i| self.rows.borrow().get(i).cloned());
         if let Some(row) = row {
-            // SAFETY: kotak alamat milik jendela ini.
-            let _ = unsafe { SetWindowTextW(self.item(ADDRESS), &HSTRING::from(&row.host)) };
+            if row.usb.is_none() {
+                // SAFETY: kotak alamat milik jendela ini.
+                let _ = unsafe { SetWindowTextW(self.item(ADDRESS), &HSTRING::from(&row.host)) };
+            }
             *self.selected.borrow_mut() = Some(row);
             self.redraw();
         }
@@ -732,6 +924,10 @@ impl Picker {
         {
             return;
         }
+        if self.view.get() == View::Phones && self.usb_tab.get() {
+            self.connect_cable();
+            return;
+        }
         let address = self.item(ADDRESS);
         let mut text = [0u16; 512];
         // SAFETY: buffer lokal.
@@ -757,6 +953,7 @@ impl Picker {
             let selected = self.selected.borrow();
             let same = selected.as_ref().filter(|r| r.host == host);
             let mut choice = self.choice.borrow_mut();
+            choice.usb = None;
             choice.name = same.map(|r| r.title.clone()).unwrap_or_default();
             choice.port = same.and_then(|r| r.port);
             choice.fingerprint = same.and_then(|r| r.fingerprint.clone());
@@ -764,6 +961,28 @@ impl Picker {
                 choice.name = internet_name().into();
             }
             choice.host = host;
+        }
+        self.accepted.set(true);
+        // SAFETY: jendela milik thread ini.
+        let _ = unsafe { DestroyWindow(self.hwnd.get()) };
+    }
+
+    fn connect_cable(&self) {
+        let Some(row) = self.selected.borrow().clone() else {
+            return;
+        };
+        let Some(serial) = row.usb else { return };
+        if !row.online {
+            self.status(&row.detail);
+            return;
+        }
+        {
+            let mut choice = self.choice.borrow_mut();
+            choice.usb = Some(serial);
+            choice.name = row.title;
+            choice.host = row.host;
+            choice.port = None;
+            choice.fingerprint = None;
         }
         self.accepted.set(true);
         // SAFETY: jendela milik thread ini.
@@ -780,6 +999,11 @@ impl Picker {
         };
         match id {
             REFRESH => self.start_scan(),
+            TAB_WIFI => self.show_transport(false),
+            TAB_USB => self.show_transport(true),
+            MODE_DESKTOP => self.set_mode(hello_flag::DESKTOP),
+            MODE_MIRROR => self.set_mode(hello_flag::MIRROR),
+            INSTALL_ADB => self.install_adb(),
             CONNECT => self.connect(),
             // Esc: kembali ke daftar; di daftar, tutup.
             CANCEL if self.view.get() != View::Phones => self.show_view(View::Phones),
@@ -852,6 +1076,8 @@ impl Picker {
             PHONES => self.draw_phone(d),
             CREDIT => self.draw_credit(d),
             AUDIO | FULLSCREEN | FPS | PAIR | LANGUAGE => self.draw_setting(d),
+            TAB_WIFI | TAB_USB => self.draw_tab(d),
+            MODE_DESKTOP | MODE_MIRROR => self.draw_mode(d),
             _ => self.draw_button(d),
         }
     }
@@ -875,7 +1101,7 @@ impl Picker {
 
     fn draw_button(&self, d: &DRAWITEMSTRUCT) {
         let id = d.CtlID as usize;
-        let primary = id == CONNECT;
+        let primary = id == CONNECT || id == INSTALL_ADB;
         let link = id == SHOW_ADDRESS || id == SHOW_SETTINGS || id == SHOW_GUIDE || id == RELAY;
         let pressed = d.itemState.0 & ODS_SELECTED.0 != 0;
         let fill = match (primary, pressed) {
@@ -936,6 +1162,87 @@ impl Picker {
         }
     }
 
+    /// Tab jalur sambungan: Wi-Fi atau kabel, dengan jumlah HP di kabel.
+    fn draw_tab(&self, d: &DRAWITEMSTRUCT) {
+        let usb = d.CtlID as usize == TAB_USB;
+        let active = self.usb_tab.get() == usb;
+        let focused = d.itemState.0 & ODS_FOCUS.0 != 0;
+        let fill = if active { theme::TEAL } else { theme::PANEL };
+        let edge = if active || focused {
+            theme::TEAL
+        } else {
+            theme::LINE
+        };
+        theme::card(d.hDC, &d.rcItem, fill, edge, self.s(theme::CARD_DIAMETER));
+        let cabled = self.usb.borrow().devices.len();
+        let label = match (usb, cabled) {
+            (false, _) => "Wi-Fi".to_owned(),
+            (true, 0) => crate::lang::tr("Kabel USB", "USB cable").to_owned(),
+            (true, n) => format!("{}  ·  {n}", crate::lang::tr("Kabel USB", "USB cable")),
+        };
+        // SAFETY: atribut teks; font lama dikembalikan.
+        unsafe {
+            SetBkMode(d.hDC, TRANSPARENT);
+            SetTextColor(d.hDC, if active { theme::PANEL } else { theme::INK });
+            let old = SelectObject(d.hDC, self.fonts[3].into());
+            theme::text(
+                d.hDC,
+                &label,
+                d.rcItem,
+                DT_CENTER | DT_VCENTER | DT_SINGLELINE,
+            );
+            SelectObject(d.hDC, old);
+        }
+    }
+
+    /// Kartu pilihan tampilan: gambar kecil, nama mode, dan artinya.
+    fn draw_mode(&self, d: &DRAWITEMSTRUCT) {
+        let desktop = d.CtlID as usize == MODE_DESKTOP;
+        let wanted = if desktop {
+            hello_flag::DESKTOP
+        } else {
+            hello_flag::MIRROR
+        };
+        let active = self.choice.borrow().mode == wanted;
+        let focused = d.itemState.0 & ODS_FOCUS.0 != 0;
+        let fill = if active { theme::MINT } else { theme::PANEL };
+        let edge = if active || focused {
+            theme::TEAL
+        } else {
+            theme::LINE
+        };
+        let card = d.rcItem;
+        theme::card(d.hDC, &card, fill, edge, self.s(theme::CARD_DIAMETER));
+        let at = |left: i32, top: i32, width: i32, height: i32| RECT {
+            left: card.left + self.s(left),
+            top: card.top + self.s(top),
+            right: card.left + self.s(left + width),
+            bottom: card.top + self.s(top + height),
+        };
+        let ink = if active { theme::TEAL } else { theme::MUTED };
+        if desktop {
+            theme::card(d.hDC, &at(14, 16, 40, 27), theme::PANEL, ink, self.s(6));
+            theme::card(d.hDC, &at(31, 43, 6, 6), ink, ink, 0);
+            theme::card(d.hDC, &at(23, 48, 22, 3), ink, ink, 0);
+        } else {
+            theme::card(d.hDC, &at(23, 12, 23, 40), theme::PANEL, ink, self.s(8));
+            theme::card(d.hDC, &at(30, 45, 9, 3), ink, ink, 0);
+        }
+        let (title, detail) = if desktop {
+            (
+                "Desktop",
+                crate::lang::tr("Layar kerja seperti PC", "A PC-like workspace"),
+            )
+        } else {
+            (
+                "Mirror",
+                crate::lang::tr("Layar HP apa adanya", "The phone's own screen"),
+            )
+        };
+        self.write(d.hDC, title, at(68, 8, 204, 26), 3, theme::INK);
+        self.write(d.hDC, detail, at(68, 33, 204, 22), 2, theme::MUTED);
+    }
+
     /// Kartu HP: titik status, nama, keterangan, dan tanda pilihan.
     fn draw_phone(&self, d: &DRAWITEMSTRUCT) {
         let Some(row) = self.rows.borrow().get(d.itemID as usize).cloned() else {
@@ -957,22 +1264,29 @@ impl Picker {
             right: card.left + self.s(left + width),
             bottom: card.top + self.s(top + height),
         };
-        // Siluet HP sederhana.
+        // Siluet HP sederhana di dalam lingkaran.
         theme::card(
             d.hDC,
-            &at(18, 16, 24, 40),
+            &at(10, 14, 48, 48),
+            theme::MINT,
+            theme::MINT,
+            self.s(48),
+        );
+        theme::card(
+            d.hDC,
+            &at(23, 22, 21, 32),
             theme::PANEL,
             theme::TEAL,
             self.s(8),
         );
-        self.write(d.hDC, &row.title, at(58, 12, 440, 26), 3, theme::INK);
+        self.write(d.hDC, &row.title, at(70, 14, 440, 26), 3, theme::INK);
         let dot = if row.online {
             theme::TEAL
         } else {
             theme::MUTED
         };
-        theme::card(d.hDC, &at(58, 47, 8, 8), dot, dot, self.s(8));
-        self.write(d.hDC, &row.detail, at(74, 40, 420, 22), 2, theme::MUTED);
+        theme::card(d.hDC, &at(70, 49, 8, 8), dot, dot, self.s(8));
+        self.write(d.hDC, &row.detail, at(86, 42, 420, 22), 2, theme::MUTED);
         let ring = at(532, 26, 20, 20);
         theme::card(d.hDC, &ring, theme::PANEL, theme::TEAL, self.s(20));
         if selected {
@@ -1094,9 +1408,17 @@ impl Picker {
         // SAFETY: pasangan BeginPaint/EndPaint; objek GDI lokal dikembalikan dan dihapus.
         unsafe {
             let dc = BeginPaint(self.hwnd.get(), &mut paint);
-            let dark = CreateSolidBrush(theme::NIGHT);
-            FillRect(dc, &self.rect(0, 0, WIDTH, 76), dark);
-            let _ = DeleteObject(dark.into());
+            // Kepala bergradasi: dari NIGHT ke hijau yang lebih terang.
+            const BANDS: i32 = 64;
+            for band in 0..BANDS {
+                let mix = |from: i32, to: i32| (from + (to - from) * band / (BANDS - 1)) as u8;
+                let brush = CreateSolidBrush(theme::rgb(mix(12, 14), mix(42, 104), mix(37, 89)));
+                let mut slice = self.rect(0, 0, 0, 84);
+                slice.left = self.s(WIDTH) * band / BANDS;
+                slice.right = self.s(WIDTH) * (band + 1) / BANDS;
+                FillRect(dc, &slice, brush);
+                let _ = DeleteObject(brush.into());
+            }
             let size = self.s(40);
             if let Ok(icon) = LoadImageW(
                 Some(instance()),
@@ -1110,7 +1432,7 @@ impl Picker {
                 let _ = DrawIconEx(
                     dc,
                     self.s(32),
-                    self.s(18),
+                    self.s(22),
                     icon,
                     size,
                     size,
@@ -1123,7 +1445,7 @@ impl Picker {
             self.write(
                 dc,
                 PRODUCT_NAME,
-                self.rect(84, 14, 600, 46),
+                self.rect(84, 18, 600, 50),
                 3,
                 theme::PANEL,
             );
@@ -1133,17 +1455,20 @@ impl Picker {
                     "Desktop HP Android di laptop Anda",
                     "Your Android phone's desktop on your laptop",
                 ),
-                self.rect(84, 42, 600, 64),
+                self.rect(84, 46, 600, 68),
                 2,
                 theme::GLOW,
             );
-            theme::steps(dc, self.scale, self.s(32), self.s(96), 0);
             let view = self.view.get();
             let empty = self.rows.borrow().is_empty();
+            let cable = self.usb_tab.get();
+            let adb = self.usb.borrow().adb;
             let (title, subtitle) = match view {
                 View::Phones => (
                     crate::lang::tr("Pilih HP Anda", "Choose your phone"),
-                    if empty {
+                    if empty && cable {
+                        crate::lang::tr("Belum ada HP di kabel.", "No phone on the cable yet.")
+                    } else if empty {
                         crate::lang::tr("Belum ada HP yang ditemukan.", "No phone found yet.")
                     } else {
                         crate::lang::tr(
@@ -1164,14 +1489,21 @@ impl Picker {
                     crate::lang::tr("Klik baris untuk mengubahnya.", "Click a row to change it."),
                 ),
             };
-            self.write(dc, title, self.rect(32, 138, 470, 174), 1, theme::INK);
-            self.write(dc, subtitle, self.rect(32, 176, 608, 198), 2, theme::MUTED);
+            self.write(dc, title, self.rect(32, 150, 470, 184), 1, theme::INK);
+            self.write(dc, subtitle, self.rect(32, 186, 608, 208), 2, theme::MUTED);
             let status = self.status.borrow().clone();
             if view != View::Settings {
-                self.write(dc, &status, self.rect(32, 450, 608, 472), 2, theme::AMBER);
+                self.write(dc, &status, self.rect(32, 394, 608, 414), 2, theme::AMBER);
+                self.write(
+                    dc,
+                    crate::lang::tr("Tampilkan di laptop", "Show on the laptop"),
+                    self.rect(32, 418, 608, 438),
+                    4,
+                    theme::MUTED,
+                );
             }
             if view == View::Phones && empty {
-                let card = self.rect(32, 210, 608, 440);
+                let card = self.rect(32, 214, 608, 390);
                 theme::card(
                     dc,
                     &card,
@@ -1179,25 +1511,55 @@ impl Picker {
                     theme::LINE,
                     self.s(theme::CARD_DIAMETER),
                 );
-                for (index, step) in [
-                    crate::lang::tr(
-                        "Buka Deskpal di HP sampai tertulis Siap disambungkan.",
-                        "Open Deskpal on the phone until it says Ready to connect.",
-                    ),
-                    crate::lang::tr(
-                        "Sambungkan HP dan laptop ke Wi-Fi yang sama.",
-                        "Connect phone and laptop to the same Wi-Fi.",
-                    ),
-                    crate::lang::tr(
-                        "Bila Windows bertanya soal firewall, pilih Izinkan.",
-                        "If Windows asks about the firewall, choose Allow.",
-                    ),
-                    crate::lang::tr("Tekan Cari ulang.", "Press Search again."),
-                ]
-                .iter()
-                .enumerate()
-                {
-                    let top = 232 + index as i32 * 50;
+                let steps: &[&str] = if !cable {
+                    &[
+                        crate::lang::tr(
+                            "Buka Deskpal di HP sampai tertulis Siap disambungkan.",
+                            "Open Deskpal on the phone until it says Ready to connect.",
+                        ),
+                        crate::lang::tr(
+                            "Sambungkan HP dan laptop ke Wi-Fi yang sama.",
+                            "Connect phone and laptop to the same Wi-Fi.",
+                        ),
+                        crate::lang::tr(
+                            "Bila Windows bertanya soal firewall, pilih Izinkan.",
+                            "If Windows asks about the firewall, choose Allow.",
+                        ),
+                        crate::lang::tr("Tekan Cari ulang.", "Press Search again."),
+                    ]
+                } else if adb {
+                    &[
+                        crate::lang::tr(
+                            "Di HP: Opsi pengembang, nyalakan USB debugging.",
+                            "On the phone: Developer options, turn on USB debugging.",
+                        ),
+                        crate::lang::tr(
+                            "Colok HP ke laptop dengan kabel data.",
+                            "Plug the phone into the laptop with a data cable.",
+                        ),
+                        crate::lang::tr(
+                            "Di HP, tekan Izinkan pada dialog USB debugging.",
+                            "On the phone, tap Allow in the USB debugging dialog.",
+                        ),
+                        crate::lang::tr(
+                            "Biarkan Deskpal terbuka di HP.",
+                            "Keep Deskpal open on the phone.",
+                        ),
+                    ]
+                } else {
+                    &[
+                        crate::lang::tr(
+                            "Mode USB memerlukan adb (Android Platform Tools) dari Google.",
+                            "USB mode needs adb (Android Platform Tools) from Google.",
+                        ),
+                        crate::lang::tr(
+                            "Pasang dengan tombol di bawah, setujui di jendela yang terbuka.",
+                            "Install it with the button below and accept in the window.",
+                        ),
+                    ]
+                };
+                for (index, step) in steps.iter().enumerate() {
+                    let top = 228 + index as i32 * 40;
                     let circle = self.rect(52, top, 78, top + 26);
                     theme::card(dc, &circle, theme::MINT, theme::MINT, self.s(26));
                     self.write(
@@ -1207,11 +1569,11 @@ impl Picker {
                         4,
                         theme::TEAL,
                     );
-                    self.write(dc, step, self.rect(92, top, 596, top + 26), 0, theme::INK);
+                    self.write(dc, step, self.rect(92, top, 600, top + 26), 0, theme::INK);
                 }
             }
             if view == View::Address {
-                let card = self.rect(32, 210, 608, 256);
+                let card = self.rect(32, 220, 608, 266);
                 theme::card(dc, &card, theme::PANEL, theme::LINE, self.s(20));
                 SetTextColor(dc, theme::MUTED);
                 let old = SelectObject(dc, self.fonts[0].into());
@@ -1224,7 +1586,7 @@ impl Picker {
                      •  Izinkan Deskpal di firewall Windows.",
                         "If the phone is not listed:\n1. Open Deskpal on the phone, Home tab.\n2. Open \"Laptop cannot find this phone?\".\n3. Type the address shown there.",
                     ),
-                    self.rect(32, 280, 608, 440),
+                    self.rect(32, 276, 608, 358),
                     DT_WORDBREAK,
                 );
                 SelectObject(dc, old);
@@ -1235,7 +1597,12 @@ impl Picker {
                 .as_ref()
                 .is_some_and(|r| r.fingerprint.is_some());
             if view == View::Phones && !empty {
-                let hint = if self.choice.borrow().pair || !known {
+                let hint = if cable && !self.choice.borrow().pair {
+                    crate::lang::tr(
+                        "HP yang belum dikenal akan meminta mencocokkan kode 6 angka.",
+                        "A phone that is not known yet asks you to compare a 6-digit code.",
+                    )
+                } else if self.choice.borrow().pair || !known {
                     crate::lang::tr(
                         "Anda akan diminta mencocokkan kode 6 angka di HP dan laptop.",
                         "You will be asked to compare a 6-digit code on the phone and laptop.",
@@ -1246,13 +1613,24 @@ impl Picker {
                         "This phone is known; no code needed.",
                     )
                 };
-                self.write(dc, hint, self.rect(32, 532, 608, 554), 2, theme::MUTED);
+                self.write(dc, hint, self.rect(32, 574, 608, 596), 2, theme::MUTED);
             }
-            let line = self.rect(32, 563, 608, 564);
+            let line = self.rect(32, 601, 608, 602);
             theme::card(dc, &line, theme::LINE, theme::LINE, 0);
             let _ = EndPaint(self.hwnd.get(), &paint);
         }
     }
+}
+
+/// Isi `picker.txt`: "<kabel 0/1> <bit mode>"; yang tidak dikenali = Wi-Fi, Desktop.
+fn read_prefs(text: &str) -> (bool, u8) {
+    let mut words = text.split_whitespace();
+    let usb = words.next() == Some("1");
+    let mode = match words.next().and_then(|w| w.parse().ok()) {
+        Some(hello_flag::MIRROR) => hello_flag::MIRROR,
+        _ => hello_flag::DESKTOP,
+    };
+    (usb, mode)
 }
 
 /// Alamat IPv4 atau nama host, tanpa port, spasi, atau jalur.
@@ -1275,6 +1653,12 @@ unsafe extern "system" fn picker_proc(
     match message {
         WM_PAINT => picker.paint(),
         SCAN_DONE => picker.scanned(),
+        // HP yang dicolok muncul sendiri.
+        WM_TIMER => {
+            if picker.view.get() == View::Phones && picker.usb_tab.get() {
+                picker.scan_for(false);
+            }
+        }
         WM_COMMAND => picker.command(wparam.0 & 0xFFFF, (wparam.0 >> 16) as u32),
         WM_DRAWITEM => {
             // SAFETY: lparam WM_DRAWITEM menunjuk DRAWITEMSTRUCT.
@@ -1311,6 +1695,8 @@ pub(super) fn show(choice: &mut Choice, trust_path: std::path::PathBuf) -> Resul
     // SAFETY: tanpa prasyarat.
     let scale = unsafe { GetDpiForSystem() } as f32 / 96.0;
     let font = |pixels: i32, weight| theme::font((pixels as f32 * scale) as i32, weight);
+    let prefs = std::fs::read_to_string(trust_path.with_file_name(PREFS_FILE)).unwrap_or_default();
+    let (usb_tab, mode) = read_prefs(&prefs);
     let picker = Picker {
         hwnd: Cell::new(HWND::default()),
         scale,
@@ -1325,12 +1711,16 @@ pub(super) fn show(choice: &mut Choice, trust_path: std::path::PathBuf) -> Resul
         background: unsafe { CreateSolidBrush(theme::PAPER) },
         choice: RefCell::new(Choice {
             pair: false,
+            mode,
             ..choice.clone()
         }),
         accepted: Cell::new(false),
         rows: RefCell::default(),
         selected: RefCell::default(),
         scan: RefCell::default(),
+        usb_tab: Cell::new(usb_tab),
+        usb: RefCell::default(),
+        found: RefCell::default(),
         trust_path,
         view: Cell::new(View::Phones),
         status: RefCell::default(),
@@ -1373,6 +1763,7 @@ pub(super) fn show(choice: &mut Choice, trust_path: std::path::PathBuf) -> Resul
         theme::title_bar(hwnd);
         SetWindowLongPtrW(hwnd, GWLP_USERDATA, std::ptr::from_ref(&picker) as isize);
         picker.create();
+        SetTimer(Some(hwnd), 1, USB_POLL_MS, None);
         let _ = ShowWindow(hwnd, SW_SHOWNORMAL);
         let _ = UpdateWindow(hwnd);
         let mut message = MSG::default();
@@ -1430,6 +1821,13 @@ mod tests {
         assert_eq!(list.len(), 2);
         assert!(list[0].detail.starts_with("Pernah"));
         assert_eq!(list[1].fingerprint, None);
+    }
+
+    #[test]
+    fn remembered_choices_fall_back_to_wifi_desktop() {
+        assert_eq!(read_prefs(""), (false, hello_flag::DESKTOP));
+        assert_eq!(read_prefs("1 8"), (true, hello_flag::MIRROR));
+        assert_eq!(read_prefs("0 99"), (false, hello_flag::DESKTOP));
     }
 
     #[test]

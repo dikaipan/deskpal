@@ -1,5 +1,10 @@
 # STATUS
 
+## Mode USB dan pilihan Desktop/Mirror di Windows (2026-12-26, 0.11.0): lulus build, belum dicoba dengan HP
+
+- [x] Tab Wi-Fi / Kabel USB, kartu Desktop / Mirror, kepala jendela baru (ADR-027). `rust\build.ps1 -Fix`, `assembleDebug`, `assembleRelease`, m7/m8/m9/r6Checks lulus; jendela dicek lewat tangkapan layar.
+- [ ] Han: pasang APK dan installer 0.11.0, sambung lewat kabel, lalu coba Desktop dan Mirror dari laptop.
+
 ## Ganti nama ke Deskpal (2026-12-26): lulus build, belum dipasang
 
 - [x] Nama terlihat dan internal diganti (ADR-026). `rust\build.ps1 -Fix`, `assembleDebug`, m7/m8/m9/r6Checks, dan CTest 4/4 lulus.

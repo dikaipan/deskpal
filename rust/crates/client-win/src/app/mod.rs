@@ -61,6 +61,7 @@ use crate::link::{ConnectOptions, DataChannel, LinkClient, PinPolicy, now_us};
 use crate::probe::LatencyProbe;
 use crate::relay;
 use crate::security::TrustSecurity;
+use crate::usb;
 use crate::video::{H264Decoder, ProbeReader, Renderer, create_device};
 use link_proto::relay::{Code, LAPTOP_CODE};
 
@@ -95,6 +96,10 @@ pub struct AppOptions {
     pub fps: u16,
     pub launch: String,
     pub force_pair: bool,
+    /// Nomor seri adb HP yang disambungkan lewat kabel; `None` = jaringan (ADR-027).
+    pub usb: Option<String>,
+    /// `hello_flag::DESKTOP` / `MIRROR`; 0 = pilihan di HP.
+    pub mode_flags: u8,
     pub control_port: Option<u16>,
     pub video_port: Option<u16>,
     pub audio_port: Option<u16>,
@@ -330,6 +335,8 @@ pub fn run_picker() -> Result<()> {
         // Gagal: jelaskan, tawarkan mencoba lagi; "Kembali" membuka pemilih HP.
         let mut succeeded = true;
         while let Err(e) = run(&AppOptions {
+            usb: choice.usb.clone(),
+            mode_flags: choice.mode,
             host: choice.host.clone(),
             control_port: choice.port,
             expected_fp: choice.fingerprint.clone(),
@@ -342,7 +349,12 @@ pub fn run_picker() -> Result<()> {
             ..Default::default()
         }) {
             println!("{e}");
-            let explanation = explain::explain(&e.to_string());
+            let text = e.to_string();
+            let explanation = choice
+                .usb
+                .as_ref()
+                .and_then(|_| explain::usb(&text))
+                .unwrap_or_else(|| explain::explain(&text));
             if !dialog::show(&dialog::Content {
                 step: None,
                 title: explanation.title,
@@ -391,6 +403,7 @@ fn sessions(options: &AppOptions) -> Result<()> {
         find_phone(&mut options)?;
     }
     let bridge = relay_bridge(&mut options)?;
+    let cable = usb_forward(&mut options)?;
     let options = &options;
     let mut prefs = Prefs {
         fullscreen: options.fullscreen,
@@ -421,7 +434,14 @@ fn sessions(options: &AppOptions) -> Result<()> {
         }
         if let Some(window) = &recovery {
             match window.wait_before_retry() {
-                recovery::Wait::Retry => {}
+                // Terusan hilang saat kabel dicabut; pasang lagi di port yang sama.
+                recovery::Wait::Retry => {
+                    if let Some(cable) = &cable
+                        && let Err(e) = cable.refresh()
+                    {
+                        println!("{e}");
+                    }
+                }
                 recovery::Wait::Cancelled => return Ok(()),
                 recovery::Wait::Expired => {
                     return Err(Error::Refused(
@@ -459,6 +479,20 @@ fn relay_bridge(options: &mut AppOptions) -> Result<Option<relay::Bridge>> {
     options.force_pair = false;
     options.via_relay = true;
     Ok(Some(bridge))
+}
+
+/// Mode USB: tiga port diteruskan lewat kabel, lalu HP dihubungi di loopback.
+fn usb_forward(options: &mut AppOptions) -> Result<Option<usb::Forward>> {
+    let Some(serial) = options.usb.clone() else {
+        return Ok(None);
+    };
+    let forward = usb::Forward::open(&serial)?;
+    let [control, video, audio] = forward.ports;
+    options.host = "127.0.0.1".into();
+    options.control_port = Some(control);
+    options.video_port = Some(video);
+    options.audio_port = Some(audio);
+    Ok(Some(forward))
 }
 
 fn find_phone(options: &mut AppOptions) -> Result<()> {
@@ -557,7 +591,12 @@ fn session(
             known_only: options.via_relay,
             ..Default::default()
         },
-        host: options.host.clone(),
+        // Loopback USB bukan alamat HP: jangan disimpan.
+        host: if options.usb.is_some() {
+            String::new()
+        } else {
+            options.host.clone()
+        },
         confirm: Box::new(move |name, code| {
             println!("Pairing dengan HP \"{name}\". Kode: {code}");
             // Layar tunggu disingkirkan selama kode dicocokkan, lalu meminta persetujuan HP.
@@ -585,6 +624,7 @@ fn session(
     };
     // Probe berakhir sendiri; sesi yang ditahan hanya akan memblokir sambungan berikutnya.
     connect.resumable = options.probe_count == 0;
+    connect.mode_flags = options.mode_flags;
     if let Some(r) = resume {
         connect.resume_session_id = r.session_id;
         connect.launch.clear();
@@ -615,6 +655,7 @@ fn session(
     );
     // Ingat alamat HP ini untuk lain kali.
     if !options.via_relay
+        && options.usb.is_none()
         && security
             .trust
             .remember_connection(client.host_fingerprint(), &options.host)

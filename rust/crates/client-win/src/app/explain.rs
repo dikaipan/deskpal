@@ -5,6 +5,35 @@ pub(super) struct Explanation {
     pub body: String,
 }
 
+/// Penjelasan khusus mode kabel; `None` = pakai penjelasan umum.
+pub(super) fn usb(error: &str) -> Option<Explanation> {
+    let body = if let Some(message) = error.strip_prefix("USB: ") {
+        message.to_owned()
+    } else if [
+        "connection closed",
+        "os error 1006",
+        "I/O",
+        "cannot connect",
+        "tidak bisa tersambung",
+    ]
+    .iter()
+    .any(|p| error.contains(p))
+    {
+        crate::lang::tr(
+            "1. Buka Deskpal di HP. Statusnya harus Siap disambungkan.\n2. Biarkan kabel USB \
+             terpasang dan USB debugging menyala.\n3. Tekan Coba lagi.",
+            "1. Open Deskpal on the phone. It must say Ready to connect.\n2. Keep the USB cable plugged in and USB debugging on.\n3. Press Try again.",
+        )
+        .to_owned()
+    } else {
+        return None;
+    };
+    Some(Explanation {
+        title: crate::lang::tr("Sambungan USB gagal", "USB connection failed"),
+        body,
+    })
+}
+
 /// `error` adalah teks kesalahan teknis; hanya pesan pairing yang diteruskan apa adanya.
 pub(super) fn explain(error: &str) -> Explanation {
     let has = |parts: &[&str]| parts.iter().any(|p| error.contains(p));
@@ -29,8 +58,8 @@ pub(super) fn explain(error: &str) -> Explanation {
             ),
             crate::lang::tr(
                 "1. Buka Deskpal di HP.\n2. Tekan Aktifkan lagi.\n3. Setelah statusnya Siap \
-             disambungkan, tekan Coba lagi di sini.",
-                "1. Open Deskpal on the phone.\n2. Tap Activate again.\n3. When it says Ready to connect, press Try again here.",
+             disambungkan, tekan Coba lagi di sini.\n\nAtau tekan Kembali dan pilih Mirror, yang tidak memerlukannya.",
+                "1. Open Deskpal on the phone.\n2. Tap Activate again.\n3. When it says Ready to connect, press Try again here.\n\nOr press Back and choose Mirror, which does not need it.",
             ),
         )
     } else if has(&[

@@ -15,8 +15,8 @@ android {
         minSdk = 30
         targetSdk = 36
         // Also the privileged daemon version: bumping it makes Deskpal Starter replace a running daemon.
-        versionCode = 35
-        versionName = "0.9.0-m9"
+        versionCode = 36
+        versionName = "0.11.0"
     }
 
     buildTypes {

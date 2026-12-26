@@ -69,6 +69,10 @@ pub mod hello_flag {
     pub const PAIR: u8 = 1;
     /// Client mendukung resume (M9); `resume_session_id` mengikuti.
     pub const RESUME: u8 = 2;
+    /// Laptop meminta mode Desktop untuk sesi ini; tanpa kedua bit = pilihan di HP (ADR-027).
+    pub const DESKTOP: u8 = 4;
+    /// Laptop meminta mode Cermin untuk sesi ini.
+    pub const MIRROR: u8 = 8;
 }
 
 /// Bit `WELCOME.capabilities`.
