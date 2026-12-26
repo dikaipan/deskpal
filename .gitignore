@@ -30,3 +30,8 @@ rust/out/
 
 # Paket hasil build
 dist/
+
+# Catatan kerja lokal, tidak dipublikasikan
+/AGENTS.md
+/CLAUDE.md
+/PLAN.md

@@ -1,157 +1,81 @@
-<div align="center">
-
-<img src="docs/assets/logo.png" width="128" alt="Deskpal logo">
+<img src="docs/assets/logo.png" width="96" alt="Deskpal logo">
 
 # Deskpal
 
-**Your phone is the computer. Your laptop is just the screen.**
+Use your Android phone as a computer, from your Windows PC.
 
-A desktop for your Android phone, shown wirelessly on your Windows PC.<br>
-No root. No cable. No account. No cloud.
+Deskpal opens a second screen inside the phone that you can't see, puts a taskbar and Start menu on it, and shows it in a window on your PC. You type and click on the PC, and the apps run on the phone. You can keep using the phone's own screen for something else in the meantime.
 
-[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
-![Android](https://img.shields.io/badge/Android-11%2B-3DDC84?logo=android&logoColor=white)
-![Windows](https://img.shields.io/badge/Windows-11-0078D4)
-![Kotlin](https://img.shields.io/badge/Kotlin-Compose-7F52FF?logo=kotlin&logoColor=white)
-![Rust](https://img.shields.io/badge/Rust-native-000000?logo=rust&logoColor=white)
-![Status](https://img.shields.io/badge/status-early%20development-orange)
+The control only goes one way: the PC controls the phone. Deskpal does not control your PC from the phone.
 
-[Features](#-features) · [Windows app](#-deskpal-for-windows) · [How it works](#-how-it-works) · [Build](#-build-from-source) · [Use it](#-getting-started) · [Contribute](#-contributing)
+It works over your local Wi-Fi. No root, no cable, no account, and nothing goes through our servers because we don't have any.
 
-</div>
+<img src="docs/assets/windows-client.png" width="420" alt="The Deskpal window on Windows, asking you to choose a phone">
 
----
+## Before you try it
 
-Deskpal creates a second, hidden screen inside your phone, runs a real desktop on it (taskbar, Start menu, freeform windows), and streams that desktop to a native Windows app. Your mouse and keyboard go back to the phone. The phone's own screen stays yours.
+This is early software. I build and test it mostly on an iQOO phone, so other brands may well behave differently. If it breaks on yours, please open an issue with the model and Android version.
 
-Think of desktop mode, but without a dock or a cable, and not tied to one phone brand.
+You need Android 11 or newer and 64-bit Windows 11.
 
-## ✨ Features
+## What you can do
 
-| | |
-|---|---|
-| 🖥️ **A real desktop** | Taskbar, Start menu, and your Android apps side by side in windows. Landscape or portrait. |
-| 📡 **Wireless first** | Works over your local Wi-Fi. The PC finds the phone by itself. |
-| 🔒 **Private by design** | Mutual TLS 1.3 with pinned certificates. You compare a code once, on both screens. |
-| 🔊 **Audio** | App sound plays on the PC. The microphone is never recorded. |
-| 📋 **Clipboard and files** | Opt-in two-way clipboard. Drag a file onto the window to send it to the phone. |
-| 🔁 **Survives hiccups** | If Wi-Fi drops briefly, your windows are still there when it comes back. |
-| 🪞 **Mirror mode** | Show and control the phone's actual screen instead of a separate desktop. |
-| 🌏 **Two languages** | English and Bahasa Indonesia. |
-| 🧪 **Experimental** | Desktop on a TV, and access from another network through a relay **you** host. |
+- Run several Android apps side by side in windows, in landscape or portrait.
+- Hear the phone's app audio on the PC. The microphone is not recorded.
+- Share the clipboard both ways, if you turn it on.
+- Drag a file onto the window to send it to the phone.
+- Ride out a short Wi-Fi drop without losing your open windows.
+- Use mirror mode instead, to see and control the phone's real screen.
+- Switch between English and Indonesian.
 
-## 💻 Deskpal for Windows
+Two things are experimental: showing the desktop on a TV, and connecting from another network through a relay that you host yourself.
 
-Deskpal has two halves: the app on your phone, and a **native Windows app** that shows its desktop. It is written in Rust, with no Electron and no browser.
+## Using it
 
-<div align="center">
-<img src="docs/assets/windows-client.png" width="420" alt="The Deskpal window on Windows, asking you to choose your phone">
-</div>
+1. Install the app on the phone, open it, and follow the steps it shows you.
+2. Install Deskpal on the PC. The installer isn't signed, so Windows will probably warn you (More info, then Run anyway).
+3. Put both on the same Wi-Fi, open Deskpal on the PC, and pick your phone.
+4. The first time, check that both screens show the same code before you accept.
 
-- **Finds your phone** on the local network, remembers the ones you trust, and also accepts a typed address.
-- **Full mouse and keyboard.** `Right Ctrl + F` switches between window and full screen, `Win + R` rotates the desktop.
-- **Side rail** for navigation and rotation, without covering your apps.
-- **Drag and drop** a file onto the window to send it to the phone.
-- **Audio and clipboard** can be switched on and off while connected.
-- **Per-user installer**, so no administrator rights are needed to install.
-- **Your own internet server:** the Windows app can also set up the relay for reaching your phone from another network.
+`Right Ctrl + F` toggles full screen and `Win + R` rotates the desktop. After restarting the phone, open Deskpal there and tap "Activate again".
 
-## 🧠 How it works
+The app asks you to enable developer options and Wireless debugging. It needs them to create the second screen and send input, using the phone's own ADB rather than root. That is a powerful permission, so switch it off if you stop using Deskpal.
 
-```
- ┌────────────── Android phone ───────────────┐                ┌──── Windows PC ────┐
- │  Virtual display ─► Desktop shell + apps   │                │  Deskpal client    │
- │        │                                   │   TLS 1.3      │                    │
- │        └─► H.264 hardware encoder ─────────┼──── video ────►│  Media Foundation  │
- │  Playback capture ─► Opus ─────────────────┼──── audio ────►│  WASAPI            │
- │  Input injection ◄─────────────────────────┼─── control ────┤  Mouse + keyboard  │
- └────────────────────────────────────────────┘                └────────────────────┘
-```
+## Building it yourself
 
-Creating displays and injecting input needs shell-level permission. Deskpal gets it through its own **Starter**, which connects to the phone's built-in *Wireless debugging*. No root, no PC-side ADB, and no third-party helper app.
-
-The wire protocol is documented in [`protocol/PROTOCOL.md`](protocol/PROTOCOL.md) and [`protocol/RELAY.md`](protocol/RELAY.md).
-
-## 🚧 Project status
-
-Deskpal is **early software**. It is developed and tested mostly on one phone (iQOO), with some earlier measurements on other devices. Android vendors change a lot under the hood, so expect rough edges on yours. There are no signed releases yet: you build it yourself.
-
-Compatibility notes live in [`docs/compat.md`](docs/compat.md). Reports from other phones are very welcome.
-
-## 🔨 Build from source
-
-**You need**
-
-- Windows 11, 64-bit
-- [Rust](https://rustup.rs) (the toolchain version is pinned in `rust/rust-toolchain.toml`) and the Visual Studio C++ Build Tools
-- JDK 17 or newer and the Android SDK (API 36)
+For the Windows side you need [Rust](https://rustup.rs) and the Visual Studio C++ Build Tools. For the phone, JDK 17 and the Android SDK (API 36).
 
 ```powershell
 git clone https://github.com/dikaipan/deskpal.git
 cd deskpal
 ```
 
-**Windows client and relay**
-
-```powershell
-.\rust\build.ps1 -Release
-```
-
-**Windows installer** (writes `deskpal-setup-<version>-x64.exe` under `rust/out/`)
+Windows client, relay, and installer (ends up in `rust/out/`):
 
 ```powershell
 .\rust\package.ps1
 ```
 
-**Android app** (set `ANDROID_HOME`, or create `android-host/local.properties`)
+Phone app (set `ANDROID_HOME` first):
 
 ```powershell
 cd android-host; .\gradlew.bat assembleDebug
 ```
 
-The APK is written to `android-host/app/build/outputs/apk/debug/app-debug.apk`.
+## Where things are
 
-## 🚀 Getting started
+- `android-host/`: the phone app, in Kotlin
+- `rust/`: the Windows client and the relay
+- `windows-client/`: the older C++ client, no longer developed
+- `protocol/`: how the two sides [talk to each other](protocol/PROTOCOL.md)
+- `docs/`: design decisions and measurements, mostly in Indonesian
 
-1. **Phone:** install the APK, open Deskpal, and follow the four steps on screen.
-2. **PC:** run the installer. It is not signed yet, so Windows may warn you: choose **More info**, then **Run anyway**.
-3. Put the phone and the PC on the same Wi-Fi.
-4. Open Deskpal on the PC, pick your phone, and press **Connect**.
-5. The first time, check that both screens show the same code, then trust the PC.
+## Contributing
 
-After a phone restart, open Deskpal and tap **Activate again**.
+Issues and pull requests are welcome, in English or Indonesian. Right now, reports from phones I don't own help the most. For Rust changes, run `.\rust\build.ps1` first. If you want to add a dependency, let's talk about it before you write the code.
 
-The full guide (in Indonesian) is in [`docs/panduan-pengguna.md`](docs/panduan-pengguna.md). To run your own relay, see [`docs/RELAY-KANTOR.md`](docs/RELAY-KANTOR.md).
+## License
 
-> [!NOTE]
-> Deskpal asks you to turn on Android's developer options and Wireless debugging. Understand what they allow before enabling them, and turn them off if you stop using the app.
+[Apache 2.0](LICENSE). Third-party components are listed in [NOTICE](NOTICE).
 
-## 🗂️ Repository layout
-
-| Path | What is inside |
-|---|---|
-| `android-host/` | Phone app (Kotlin, Jetpack Compose) and the privileged process |
-| `rust/` | Windows client, relay server, and shared protocol and security crates |
-| `windows-client/` | The original C++ client, frozen and kept for reference |
-| `protocol/` | Wire protocol specifications |
-| `docs/` | Decisions (`adr/`), measurements, design notes, and guides |
-| `tools/` | Build, test, and latency tooling |
-
-Most internal documents are written in Indonesian.
-
-## 🤝 Contributing
-
-Issues and pull requests are welcome, in English or Indonesian.
-
-- **Testing on your phone** is the most useful help right now. Include the model, Android version, and what you saw.
-- Run `.\rust\build.ps1` before sending Rust changes (format, lint, tests).
-- Discuss new dependencies first: each one is recorded as a decision in `docs/adr/`.
-- Contribute only code you wrote or are allowed to license under Apache-2.0.
-
-## 📄 License
-
-[Apache License 2.0](LICENSE). Third-party components are listed in [`NOTICE`](NOTICE).
-
-<div align="center">
-<sub>Made by <a href="https://github.com/dikaipan">Handika Juliansyah</a>. If Deskpal helps you, a ⭐ means a lot.</sub>
-</div>
+Made by [Handika Juliansyah](https://github.com/dikaipan).
